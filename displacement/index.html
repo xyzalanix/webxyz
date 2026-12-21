@@ -1143,11 +1143,11 @@ body.comfy-off .panel .comfy{opacity:.25!important;pointer-events:none}
 .loopline i::before{content:'';position:absolute;top:-1px;left:-3px;border:3.5px solid transparent;border-top:5px solid var(--accent);border-bottom:0}
 
 /* presets: round choices, one tap, one selection */
-.plist{display:flex!important;flex-wrap:wrap;gap:14px 10px!important;max-height:none!important;overflow:visible!important;padding:6px 0 2px!important;grid-template-columns:none!important}
-.pdot{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;width:84px;color:var(--muted)}
-.pdot .pic{display:block;width:68px;height:68px;border-radius:50%!important;background-color:#0b0b0b;border:1px dotted rgba(226,226,226,.45);box-shadow:none;overflow:hidden;transition:none}
+.plist{display:flex!important;flex-wrap:wrap;gap:12px 6px!important;max-height:none!important;overflow:visible!important;padding:6px 0 2px!important;grid-template-columns:none!important}
+.pdot{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;width:58px;color:var(--muted)}
+.pdot .pic{display:block;width:50px;height:50px;border-radius:50%!important;background-color:#0b0b0b;border:1px dotted rgba(226,226,226,.45);box-shadow:none;overflow:hidden;transition:none}
 .pdot .pfake{display:grid;place-items:center;font-style:normal;font-size:16px;color:var(--muted)}
-.pdot span{font-size:14px;line-height:1.2;text-align:center;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdot span{font-size:14px;line-height:1.2;text-align:center;max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pdot:hover .pic{border-color:var(--accent)}
 .pdot[aria-checked="true"] .pic{border:1px solid var(--accent);outline:2px solid var(--accent);outline-offset:3px}
 .pdot[aria-checked="true"] span{color:var(--accent)}
@@ -1178,6 +1178,28 @@ body.comfy-off .panel .comfy{opacity:.25!important;pointer-events:none}
   .top>.tabs button[aria-pressed="true"]{border:1px solid var(--accent)!important;background:rgba(96,252,174,.14)!important;box-shadow:0 0 8px rgba(96,252,174,.35)}
   .top>.tabs button::before,.top>.tabs button::after{display:none!important}
 }
+
+/* point editor: lives on the result */
+.pinedit{position:absolute;inset:0;z-index:6;display:none;pointer-events:none}
+.pinedit.on{display:block}
+.pinedit canvas{position:absolute;display:block;cursor:crosshair;touch-action:none;pointer-events:auto}
+.pinhint{position:absolute;left:10px;bottom:18px;font-size:13px;color:#e2e2e2;text-shadow:0 0 6px #000,0 0 3px #000;pointer-events:none}
+.pinbar{position:absolute;right:10px;top:36px;display:flex;align-items:center;gap:6px;padding:5px 8px;background:rgba(8,8,8,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);pointer-events:auto}
+.pinbar button{background:none;border:0;border-bottom:1px dotted rgba(226,226,226,.5);color:var(--fg);font-size:14px;padding:1px 5px}
+.pinbar button:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.pinbar button[aria-pressed="true"]{color:var(--accent);border-bottom:1px solid var(--accent)}
+.pinbar .pbl{font-size:13px;color:var(--muted)}
+.pinbar .pbsep{width:1px;height:14px;background:rgba(226,226,226,.3);margin:0 2px}
+.pinbar .pbdone{color:var(--accent);border-bottom-color:var(--accent)}
+.pinchk{position:absolute;right:12px;top:6px;z-index:7;display:flex;align-items:center;gap:8px;padding:2px 2px;cursor:pointer;color:var(--fg);font-size:16px;text-shadow:0 0 6px #000,0 0 3px #000;background:none}
+.pinchk input{appearance:auto;width:18px;height:18px;margin:0;accent-color:var(--accent);cursor:pointer}
+.pinchk b{font-weight:400;font-size:13px;color:var(--muted)}
+.pinchk b:empty{display:none}
+.pinchk:hover{color:var(--accent)}
+.pinchk:has(input:checked){color:var(--accent)}
+.pinchk:has(input:checked) b{color:var(--accent)}
+.app.focus .pinchk,body.intro-open .pinchk{display:none!important}
+@media (max-width:600px){ .pinbar{top:36px;right:6px;flex-wrap:wrap;max-width:calc(100% - 12px)} .pinchk{top:6px;right:8px} .pinhint{display:none} }
 </style>
 </head>
 <body>
@@ -1491,6 +1513,22 @@ body.comfy-off .panel .comfy{opacity:.25!important;pointer-events:none}
     
       </div>
     </details>
+    <details class="grp" data-grp="points"><summary><span class="gt">Points</span><span class="gs" id="sum-points"></span></summary><div class="gb">
+      <p class="hint">Pin your own displacement, right on the result. Click the picture to drop a point: each one is a small dent, and they can be joined by lines or left alone. They push on top of whatever else is displacing, or on their own.</p>
+      <div class="srbtns"><button class="btn sm" id="pinEditBtn" aria-pressed="false">Edit points</button><button class="btn sm" id="pinUndo">Undo</button><button class="btn sm" id="pinClear">Clear</button></div>
+      <label class="check"><input type="checkbox" id="usePins" data-opt="usePins" data-lv="3">Use points</label>
+      <div class="row"><label>Symmetry</label><div class="seg" id="pinSym" role="group" aria-label="Symmetry">
+        <button data-v="off">Off</button><button data-v="x" title="Mirror left and right">X</button><button data-v="y" title="Mirror top and bottom">Y</button><button data-v="xy" title="Mirror both ways">XY</button></div></div>
+      <label class="check"><input type="checkbox" id="pinChain" checked>Join each new point to the last one</label>
+      <div class="row"><label for="pinSize">Dent size</label><output data-for="pinSize"></output>
+        <input type="range" id="pinSize" data-opt="pinSize" data-lv="3" min="0.3" max="8" step="0.1"></div>
+      <div class="row"><label for="pinLine">Line width</label><output data-for="pinLine"></output>
+        <input type="range" id="pinLine" data-opt="pinLine" data-lv="3" min="0.1" max="3" step="0.05"></div>
+      <div class="row"><label for="pinBend">Curve</label><output data-for="pinBend"></output>
+        <input type="range" id="pinBend" data-opt="pinBend" data-lv="3" min="-1" max="1" step="0.05"></div>
+      <div class="row"><label for="pinAmt">Strength</label><output data-for="pinAmt"></output>
+        <input type="range" id="pinAmt" data-opt="pinAmt" data-lv="4" min="0" max="2" step="0.05"></div>
+    </div></details>
     <details class="grp" data-grp="map" id="mapgrp">
       <summary><span class="gt">Custom map</span><span class="gs" id="mapinfo"></span></summary>
       <div class="gb">
@@ -1773,6 +1811,7 @@ const DEF = {
   useQuad:false, quadSrc:'base', quadDetail:0.55, quadDepth:7, quadDraw:'lines', quadLineW:0.3, quadTaper:0.6, quadDot:0.35, quadAmt:1, quadCalm:1, quadLib:'mosaic',
   mapMode:'seeds', mapCombine:'add', mapFit:'cover', mapAmt:1, mapSoft:0.4, mapAngle:45, mapThresh:0.5, mapFeather:0, mapSeedSoft:0, mapInvert:false, mapRelief:true,
   distMetric:'euclidean',
+  usePins:false, pinSize:1.4, pinLine:0.3, pinAmt:1, pinBend:0,
   fname:'{name}_{view}_{date}_{time}', project:'tablet', fmt:'png', quality:0.92, saveOverlay:true, saveSession:'used',
   recFmt:'mov', recQ:'max', recDur:6, recFps:'30', anTime:true, anLight:true, anStrength:false, anOverlay:false, anLoop:true
 };
@@ -1837,7 +1876,7 @@ const FMT = {
   nodeWt:v=>(+v).toFixed(2), edgeWt:v=>(+v).toFixed(2), labelWt:v=>(+v).toFixed(2), depthFade:v=>(v>0?'+':'')+(+v).toFixed(2),
   nodeH:v=>v, dash:v=>v>0?v+'%':'solid', taper:v=>(v>0?'+':'')+(+v).toFixed(2), textSize:v=>Math.round(v*100)+'% of node',
   tracking:v=>(+v).toFixed(2)+' em', overlay:v=>Math.round(v*100)+'%',
-  recDur:v=>(+v).toFixed(1)+' s',
+  recDur:v=>(+v).toFixed(1)+' s', pinSize:v=>(+v).toFixed(1)+'%', pinLine:v=>(+v).toFixed(2)+'%', pinAmt:v=>(+v).toFixed(2), pinBend:v=>v==0?'straight':(v>0?'out ':'in ')+Math.abs(v).toFixed(2),
   rWidth:v=>Math.round(v*100)+'%', rSteps:v=>v+' bands', rGloss:v=>v>0?(+v).toFixed(2):'off', rCycle:v=>(rippleCycle()/(O.speed||1)).toFixed(1)+' s',
   rSpread:v=>Math.round(v*100)+'% of cycle', rChirp:v=>v==0?'even':(v>0?'tight near lines ':'tight far out ')+Math.abs(v).toFixed(2),
   rNoise:v=>v>0?(+v).toFixed(2):'off', rNoiseScale:v=>v+'%', rBoil:v=>v==0?'still':v+'×', rChroma:v=>v>0?(+v).toFixed(2):'off',
@@ -1870,7 +1909,7 @@ const MODEHINT = {
   ripple:'Rings at fixed distance steps from the graph, animated outward.',
   flow:'A pulse travels through the graph in execution order: loaders first, outputs last.'
 };
-const S = {items:[], cur:null, layout:null, geom:null, view:0, playing:true, time:0, dirty:true, typeW:{}, W:1, H:1};
+const S = {pins:{pts:[],links:[]}, pinSel:-1, pinSym:'off', pinChain:true, pinEdit:false, pinHist:[], items:[], cur:null, layout:null, geom:null, view:0, playing:true, time:0, dirty:true, typeW:{}, W:1, H:1};
 
 /* ---------- metadata extraction ---------- */
 const latin1 = u8 => new TextDecoder('latin1').decode(u8);
@@ -2259,12 +2298,16 @@ function renderQuadMeta(){
   el.textContent=!O.useQuad?'Off. Splits the image into cells where it is busy, and floods from the splits.'
     :S.quadInfo?`${S.quadInfo.cells.toLocaleString()} cells · ${S.quadInfo.depth} ${S.quadInfo.depth===1?'level':'levels'} deep${O.quadSrc==='map'&&S.mapImg?' · from the custom map':''}`:'';
 }
+const seedBaseCv=document.createElement('canvas');
 function drawSeeds(){
   drawDiagramSeeds();
   if(!O.useWorkflow) seedCtx.clearRect(0,0,S.W,S.H);
   if(S.mapImg&&O.mapMode==='seeds'&&O.mapCombine==='replace') seedCtx.clearRect(0,0,S.W,S.H);
   S.quadSeeds=addQuadSeeds();
   S.mapSeeds=addMapSeeds();
+  if(O.usePins&&S.pins.pts.length){   // keep a copy without the points: the displace tile shows the workflow alone
+    seedBaseCv.width=S.W; seedBaseCv.height=S.H; const x=seedBaseCv.getContext('2d'); x.clearRect(0,0,S.W,S.H); x.drawImage(seedCv,0,0); }
+  S.pinSeeds=addPinSeeds();
 }
 /* the quadtree as a library image: mosaic, cells shaded by depth, or split lines */
 function makeQuadImage(it){
@@ -2288,6 +2331,22 @@ function makeQuadImage(it){
   S.items.splice(S.items.indexOf(it)+1,0,d); renderLibrary();
   toast(`Quadtree added: ${d.name} (${Q.leaves} cells)`);
   return d;
+}
+/* a link bows outward (bend>0) or inward (bend<0) relative to the centre of the picture; returns the control point in pixels */
+function pinCP(A,B,W,H,bend){
+  const ax=A[0]*W,ay=A[1]*H,bx=B[0]*W,by=B[1]*H, mx=(ax+bx)/2,my=(ay+by)/2, dx=bx-ax,dy=by-ay, len=Math.hypot(dx,dy)||1;
+  let nx=-dy/len, ny=dx/len; if(nx*(mx-W/2)+ny*(my-H/2)<0){ nx=-nx; ny=-ny; }
+  return [mx+nx*bend*len*0.5, my+ny*bend*len*0.5];
+}
+/* hand-placed points: each is a small dent; links between them are lines. Coded as type 200 of the map kind, so they get their own strength */
+function addPinSeeds(){
+  const P=S.pins; if(!O.usePins||!P||!P.pts.length) return 0;
+  const W=S.W,H=S.H,minS=Math.min(W,H), ctx=seedCtx, r=Math.max(1.5,O.pinSize/100*minS/2), lw=Math.max(1.2,O.pinLine/100*minS);
+  ctx.save(); ctx.fillStyle=ctx.strokeStyle='rgb(240,200,192)'; ctx.lineCap='round'; ctx.lineWidth=lw;
+  for(const [a,b] of P.links){ const A=P.pts[a],B=P.pts[b]; if(!A||!B) continue; ctx.beginPath(); ctx.moveTo(A[0]*W,A[1]*H);
+    if(O.pinBend){ const c=pinCP(A,B,W,H,O.pinBend); ctx.quadraticCurveTo(c[0],c[1],B[0]*W,B[1]*H); } else ctx.lineTo(B[0]*W,B[1]*H); ctx.stroke(); }
+  for(const [x,y] of P.pts){ ctx.beginPath(); ctx.arc(x*W,y*H,r,0,6.2832); ctx.fill(); }
+  ctx.restore(); return P.pts.length;
 }
 function drawDiagramSeeds(){
   const W=S.W,H=S.H, ctx=seedCtx; seedCv.width=W; seedCv.height=H; ctx.clearRect(0,0,W,H);
@@ -2418,7 +2477,7 @@ uniform vec3 uCSolid, uCNode, uCEdge, uCLabel;
 uniform float uThick, uGlow, uGlowAmt;
 uniform float uRelief, uRaise, uBevel, uRDepth, uGroove, uEdgeRelief; uniform vec2 uLight;
 uniform sampler2D uMap; uniform int uMapMode; uniform bool uMapOnly, uMapInv, uMapRelief;
-uniform float uMapAmt, uMapR, uQuadAmt, uQuadCalm, uQuadCell, uMapThresh, uMapFeather; uniform vec2 uMapDir;
+uniform float uPinAmt; uniform float uMapAmt, uMapR, uQuadAmt, uQuadCalm, uQuadCell, uMapThresh, uMapFeather; uniform vec2 uMapDir;
 uniform float uMix;
 uniform int uRStyle, uREmit; uniform float uRDir, uRChirp, uRNoise, uRNoiseScale, uRBoil, uRChroma, uRWidth, uRSteps, uRGloss, uRCycle, uRSpread;
 uniform sampler2D uJfaA, uJfaB;
@@ -2490,12 +2549,12 @@ void main(){
   float ty=floor(rest/256.); float kb=rest-ty*256.; float kind=floor(kb/64.); float el=kb-kind*64.;
   float on=ordr/255.;
   // kind 0 node, 1 edge, 2 label, 3 shape from an uploaded map
-  float w = kind<0.5 ? uNodeW : kind<1.5 ? uEdgeW*uTypeW[int(clamp(ty,0.,15.))] : kind<2.5 ? uLabelW : (el>0.5 ? uQuadAmt : uMapAmt);
+  float w = kind<0.5 ? uNodeW : kind<1.5 ? uEdgeW*uTypeW[int(clamp(ty,0.,15.))] : kind<2.5 ? uLabelW : (ty>100. ? uPinAmt : el>0.5 ? uQuadAmt : uMapAmt);
   // quadtree in Ripple mode: cells too small to hold a ring stay calm instead of pumping as a block
   if(uMode==2&&kind>2.5&&el>0.5&&uQuadCalm>0.){ float cell=uQuadCell*exp2(-el); w*=mix(1.,smoothstep(0.75,2.5,cell/uWave),uQuadCalm); }
   // map shapes: feathered edge, like a feathered selection. The push fades to nothing at the shape's outline
   // and reaches full strength Feather away from it, so the hard break along the threshold contour softens
-  if(kind>2.5&&el<0.5&&uMapFeather>0.) w*=smoothstep(0.,uMapFeather,dist);
+  if(kind>2.5&&el<0.5&&ty<100.&&uMapFeather>0.) w*=smoothstep(0.,uMapFeather,dist);
   if(kind<2.5) w *= max(0., 1.+uDepthFade*(2.*on-1.));
   float reach=(kind>1.5&&kind<2.5)?max(1.,uReach*uLabelReach):uReach;
   float f=valid?pow(clamp(1.-dist/reach,0.,1.),uSoft):0.;
@@ -2690,12 +2749,12 @@ function drawPass(over,target,input){
   gl.uniform1f(u(f,'uRGloss'),O.rGloss); gl.uniform1f(u(f,'uRCycle'),rippleCycle()); gl.uniform1f(u(f,'uRSpread'),O.rSpread);
   gl.uniform2f(u(f,'uSize'),W,H); gl.uniform1i(u(f,'uView'),view); gl.uniform1i(u(f,'uMode'),MODES[O.mode]);
   gl.uniform1i(u(f,'uMetric'),METRIC_ID[O.distMetric]??0);
-  gl.uniform1i(u(f,'uHas'),(S.layout&&S.geom)||S.mapImg||(O.useQuad&&S.quadSeeds>0)?1:0);
+  gl.uniform1i(u(f,'uHas'),(S.layout&&S.geom)||S.mapImg||(O.useQuad&&S.quadSeeds>0)||S.pinSeeds>0?1:0);
   const mm=S.mapImg?{height:1,mono:2,vector:3,seeds:4}[O.mapMode]:0, ma=O.mapAngle*Math.PI/180;
   gl.uniform1i(u(f,'uMapMode'),mm); gl.uniform1i(u(f,'uMapOnly'),mm&&O.mapCombine==='replace'?1:0);
   gl.uniform1i(u(f,'uMapInv'),O.mapInvert?1:0); gl.uniform1i(u(f,'uMapRelief'),O.mapRelief?1:0);
   gl.uniform1f(u(f,'uMapAmt'),O.mapAmt); gl.uniform1f(u(f,'uMapR'),Math.max(1.5,O.mapSoft/100*minS*0.5));
-  gl.uniform2f(u(f,'uMapDir'),Math.cos(ma),Math.sin(ma)); gl.uniform1f(u(f,'uQuadAmt'),O.quadAmt); gl.uniform1f(u(f,'uMapThresh'),O.mapThresh); gl.uniform1f(u(f,'uMapFeather'),O.mapFeather/100*Math.min(W,H)); gl.uniform1f(u(f,'uQuadCalm'),O.quadCalm); gl.uniform1f(u(f,'uQuadCell'),Math.min(W,H));
+  gl.uniform2f(u(f,'uMapDir'),Math.cos(ma),Math.sin(ma)); gl.uniform1f(u(f,'uQuadAmt'),O.quadAmt); gl.uniform1f(u(f,'uPinAmt'),O.pinAmt); gl.uniform1f(u(f,'uMapThresh'),O.mapThresh); gl.uniform1f(u(f,'uMapFeather'),O.mapFeather/100*Math.min(W,H)); gl.uniform1f(u(f,'uQuadCalm'),O.quadCalm); gl.uniform1f(u(f,'uQuadCell'),Math.min(W,H));
   gl.uniform1f(u(f,'uStrength'),(over.strength??O.strength)/100*minS); gl.uniform1f(u(f,'uReach'),Math.max(1,O.reach/100*minS));
   gl.uniform1f(u(f,'uSoft'),O.softness); gl.uniform1f(u(f,'uNodeW'),O.nodeWt); gl.uniform1f(u(f,'uEdgeW'),O.edgeWt);
   gl.uniform1f(u(f,'uWave'),Math.max(1,O.wavelength/100*minS)); gl.uniform1f(u(f,'uWaveW'),O.waveWidth);
@@ -2775,6 +2834,7 @@ function fitCanvas(){
   const st=$('#stage').getBoundingClientRect(), pad=8;
   const sc=Math.min((st.width-pad)/S.W,(st.height-pad)/S.H);
   cv.style.width=Math.max(10,S.W*sc)+'px'; cv.style.height=Math.max(10,S.H*sc)+'px';
+  if(S.pinEdit&&typeof pinSize==='function') requestAnimationFrame(pinSize);
 }
 new ResizeObserver(()=>S.cur&&fitCanvas()).observe($('#stage'));
 
@@ -2796,6 +2856,7 @@ function syncControls(){
   renderSaveInfo();
   $$('output[data-for]').forEach(o=>{ const k=o.dataset.for; o.textContent=(FMT[k]||String)(O[k]); });
   $$('[data-modes]').forEach(r=>r.hidden=!r.dataset.modes.split(' ').includes(O.mode));
+  if(typeof pinCurveBtn==='function'){ pinCurveBtn(); pinDraw(); }
   $$('[data-rs]').forEach(r=>r.hidden=O.mode!=='ripple'||r.dataset.rs!==O.rStyle);
   $$('[data-re]').forEach(r=>r.hidden=O.mode!=='ripple'||r.dataset.re!==O.rEmit);
   $$('[data-rn]').forEach(r=>r.hidden=O.mode!=='ripple'||!(O.rNoise>0));
@@ -2880,7 +2941,7 @@ function renderNoteInner(){
   if(!glOK){ n.hidden=false; n.innerHTML='<b>WebGL2 with float render targets is not available</b> in this browser, so the jump flood cannot run.'; return; }
   if(!elk){ n.hidden=false; n.innerHTML='<b>The layout library did not load.</b> Reload the page to try again.'; return; }
   const wf=wfItem();
-  if(it&&!O.useWorkflow&&!S.mapImg&&!O.useQuad){ n.hidden=false; n.innerHTML='<b>Nothing is displacing the image.</b> Switch the workflow diagram back on, turn on the image quadtree, or choose a custom map.'; return; }
+  if(it&&!O.useWorkflow&&!S.mapImg&&!O.useQuad&&!S.pinSeeds){ n.hidden=false; n.innerHTML='<b>Nothing is displacing the image.</b> Switch the workflow diagram back on, turn on the image quadtree, or choose a custom map.'; return; }
   if(it&&O.useWorkflow&&!wf?.meta&&(S.mapImg||O.useQuad)){ n.hidden=false; n.innerHTML=`<b>No workflow in this image</b>, so only ${O.useQuad&&S.mapImg?'the quadtree and your custom map displace':O.useQuad?'the quadtree displaces':'your custom map displaces'} it.`; return; }
   if(it&&O.useWorkflow&&!wf?.meta){ n.hidden=false; n.innerHTML='<b>No workflow metadata in this image.</b> Re-encoded or screenshotted images lose it. Read the workflow from another image, or choose a custom map, in Displacement at the top of the settings.'; return; }
   if(it&&O.useWorkflow&&wf?.meta&&!S.layout){ n.hidden=false; n.textContent='Workflow found, but it has no nodes left after simplification.'; return; }
@@ -3060,7 +3121,7 @@ async function buildSession(scope){
   const id=new Map(list.map((it,k)=>[it,k]));
   const settings={...O}; SAVE_KEYS.forEach(k=>delete settings[k]);
   const head={app:'miscgen_dsp',version:1,saved:new Date().toISOString(),settings,typeW:S.typeW||{},view:S.view,
-    base:id.get(S.cur)??null, wfSrc:S.wfSrc?id.get(S.wfSrc)??null:null, map:id.get(S.mapItem)??null, mapName:S.mapItem?.name||null,
+    base:id.get(S.cur)??null, wfSrc:S.wfSrc?id.get(S.wfSrc)??null:null, map:id.get(S.mapItem)??null, mapName:S.mapItem?.name||null, pins:pinsCopy(),
     noise:{...NZ}, items:[]};
   const blobs=[]; let off=0;
   for(const it of list){
@@ -3144,7 +3205,7 @@ async function restoreSession(sess){
     if(!mapName){ const m=[...saved].reverse().find(L=>L&&(L.map!=null||L.mapName)); if(m){ mapRef=m.map??null; mapName=m.mapName??null; } }
   }
   for(const k of Object.keys(DEF)) if(!SAVE_KEYS.includes(k)&&k in set&&typeof set[k]===typeof DEF[k]) O[k]=set[k];
-  coerceRemoved(O); S.typeW={...(head.typeW||{})};
+  coerceRemoved(O); S.typeW={...(head.typeW||{})}; S.pins=pinsCopy(head.pins); S.pinSel=-1; S.pinHist=[];
   S.cur=byRef(head.base)||S.cur; S.wfSrc=byRef(head.wfSrc);
   const found=(mapName||mapRef!=null)?byRef(mapRef,mapName):null;
   S.mapItem=found; S.mapName=S.mapItem?S.mapItem.name:null; S.mapImg=S.mapItem?S.mapItem.src:null;
@@ -3692,17 +3753,18 @@ function renderLibrary(){
 /* with no map image, a ComfyUI workflow is what displaces: the displace tile shows its diagram, read from the metadata */
 function wfTile(snap){
   if(snap){ try{
-    if(S.layout&&seedCv.width>1){
+    const src=S.pinSeeds>0&&seedBaseCv.width>1?seedBaseCv:seedCv;
+    if(S.layout&&src.width>1){
       // frame the diagram itself: find where the shapes are, crop to them with a little air
-      const k0=Math.min(1,256/Math.max(seedCv.width,seedCv.height)), pw=Math.max(1,Math.round(seedCv.width*k0)), ph=Math.max(1,Math.round(seedCv.height*k0));
-      const pc=document.createElement('canvas'); pc.width=pw; pc.height=ph; const px=pc.getContext('2d'); px.drawImage(seedCv,0,0,pw,ph);
+      const k0=Math.min(1,256/Math.max(src.width,src.height)), pw=Math.max(1,Math.round(src.width*k0)), ph=Math.max(1,Math.round(src.height*k0));
+      const pc=document.createElement('canvas'); pc.width=pw; pc.height=ph; const px=pc.getContext('2d'); px.drawImage(src,0,0,pw,ph);
       const d=px.getImageData(0,0,pw,ph).data; let x0=pw,y0=ph,x1=0,y1=0;
       for(let y=0;y<ph;y++) for(let x=0;x<pw;x++) if(d[(y*pw+x)*4+3]>8){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
       if(x1<=x0||y1<=y0){ x0=0;y0=0;x1=pw-1;y1=ph-1; }
       const padx=Math.round((x1-x0)*0.04)+2, pady=Math.round((y1-y0)*0.04)+2; x0=Math.max(0,x0-padx); y0=Math.max(0,y0-pady); x1=Math.min(pw-1,x1+padx); y1=Math.min(ph-1,y1+pady);
-      const sx=x0/k0*(seedCv.width/pw)*k0, sy=y0/k0*(seedCv.height/ph)*k0, sw=(x1-x0+1)/pw*seedCv.width, sh=(y1-y0+1)/ph*seedCv.height;
+      const sx=x0/k0*(src.width/pw)*k0, sy=y0/k0*(src.height/ph)*k0, sw=(x1-x0+1)/pw*src.width, sh=(y1-y0+1)/ph*src.height;
       const k=Math.min(1,384/Math.max(sw,sh)), c=document.createElement('canvas'); c.width=Math.max(1,Math.round(sw*k)); c.height=Math.max(1,Math.round(sh*k));
-      const x=c.getContext('2d'); x.fillStyle='#0a0a0a'; x.fillRect(0,0,c.width,c.height); x.drawImage(seedCv,sx,sy,sw,sh,0,0,c.width,c.height); S.wfThumb=c.toDataURL('image/png'); } else S.wfThumb=null; }catch(e){ S.wfThumb=null; } }
+      const x=c.getContext('2d'); x.fillStyle='#0a0a0a'; x.fillRect(0,0,c.width,c.height); x.drawImage(src,sx,sy,sw,sh,0,0,c.width,c.height); S.wfThumb=c.toDataURL('image/png'); } else S.wfThumb=null; }catch(e){ S.wfThumb=null; } }
   const wf=!S.mapItem&&O.useWorkflow&&!!S.layout&&!!S.wfThumb, has=!!S.mapItem||wf;
   const img=$('#mapThumb'); img.hidden=!has; if(wf) img.src=S.wfThumb;
   $('#mapPlus').hidden=has; $('#mapThumbBtn').classList.toggle('empty',!has); $('#wfCap').hidden=!wf;
@@ -3855,6 +3917,7 @@ function renderSummaries(){
   if(S.cur) syncComfy();
   if(typeof nzSyncLink==='function') nzSyncLink();
   $('#sum-sources').textContent=[O.useWorkflow&&'workflow',O.useQuad&&'quadtree',S.mapItem&&'map'].filter(Boolean).join(' + ')||'none';
+  $('#sum-points').textContent=S.pins.pts.length?`${S.pins.pts.length} ${S.pins.pts.length===1?'point':'points'}${O.usePins?'':' · off'}`:'';
   $('#sum-regions').textContent=O.distMetric==='euclidean'?'euclidean':O.distMetric;
 }
 
@@ -3885,10 +3948,10 @@ function lookNow(){
   const settings={}; for(const k of Object.keys(DEF)) if(!SAVE_KEYS.includes(k)) settings[k]=O[k];
   return {settings,typeW:{...(S.typeW||{})},view:S.view,playing:!!S.playing,time:S.time,
     noise:{...NZ},noiseBase:!!S.noiseItem&&S.cur===S.noiseItem,
-    mapName:S.mapItem?.name||null};
+    mapName:S.mapItem?.name||null, pins:pinsCopy()};
 }
 /* presets saved before noise travelled with them carry the shorter signature; withNoise=false rebuilds that one */
-const lookSig=(l,withNoise=true)=>JSON.stringify([l.settings,l.typeW,l.mapName??null,l.view??null,...(withNoise&&l.noise?[l.noise,!!l.noiseBase]:[])]);
+const lookSig=(l,withNoise=true)=>JSON.stringify([l.settings,l.typeW,l.mapName??null,l.pins?.pts?.length?l.pins:null,l.view??null,...(withNoise&&l.noise?[l.noise,!!l.noiseBase]:[])]);
 const lookEdited=(p,now)=>lookSig(now)!==p.sig&&(!!p.noise||lookSig(now,false)!==p.sig);
 function applyLook(look,{keepMaps=false}={}){
   endSplash();
@@ -3898,6 +3961,7 @@ function applyLook(look,{keepMaps=false}={}){
     set={...set,...(L.opts||{})}; if(!look.mapName&&L.mapName) look={...look,mapName:L.mapName}; }
   for(const k of Object.keys(DEF)) if(!SAVE_KEYS.includes(k)&&k in set&&typeof set[k]===typeof DEF[k]) O[k]=set[k];
   coerceRemoved(O); S.typeW={...(look.typeW||{})};
+  S.pins=pinsCopy(look.pins); S.pinSel=-1; S.pinHist=[]; pinDraw(); if(typeof pinCount==='function') pinCount();
   // maps are content: a preset swaps one in by name, never takes one away
   const found=look.mapItem||(look.mapName?S.items.find(i=>i.name===look.mapName&&!i.loading&&!i.broken):null);
   if(keepMaps) S.mapItem=look.mapItem||S.mapItem;
@@ -3956,9 +4020,12 @@ function factoryLook(over){
 }
 const LOGO_NAME='miscgen-logo-map.png';
 const twinLook=()=>{ const l=factoryLook(SPLASH); l.mapName=LOGO_NAME; return l; };
+/* a quantum lattice: a nucleus, an inner and an outer ring of six, each outer point holding two inner ones; the lines bow outward like orbitals */
+const POINTS_START={"pts":[[0.5956,0.5],[0.5478,0.6472],[0.4522,0.6472],[0.4044,0.5],[0.4522,0.3528],[0.5478,0.3528],[0.6754,0.68],[0.5,0.86],[0.3246,0.68],[0.3246,0.32],[0.5,0.14],[0.6754,0.32],[0.5,0.5]],"links":[[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[6,7],[7,8],[8,9],[9,10],[10,11],[11,6],[6,0],[6,1],[7,1],[7,2],[8,2],[8,3],[9,3],[9,4],[10,4],[10,5],[11,5],[11,0]]};
 const FACTORY=[
   {id:'f-noise',name:'Noise',icon:'noise',factory:true,special:'noise',...factoryLook(SPLASH)},
   {id:'f-twins',name:'Twins',icon:'logo',factory:true,content:{base:'@logo',maps:['@logo']},...twinLook()},
+  {id:'f-points',name:'Points',icon:'pins',factory:true,edit:true,content:{base:'@noise'},...factoryLook({...SPLASH,strength:12,usePins:true,pinSize:1.5,pinLine:0.4,pinAmt:1.2,pinBend:0.35}),pins:POINTS_START},
   {id:'f-comfyui',name:'ComfyUI',icon:'reja',factory:true,content:{base:'Reja_Style_00109_.png'},...{"settings":{"collapseReroutes":false,"hideBypassed":true,"dropNotes":true,"direction":"auto","treePull":true,"routing":"POLYLINE","nodeSpacing":85,"layerSpacing":38,"margin":6.5,"nodeStyle":"filled","nodeH":89,"nodeWidth":"fit","outlineW":1.8,"edgeW":0.35,"radius":0.5,"dash":0,"ports":true,"taper":-0.75,"labelMode":"both","abbrLen":4,"textSize":2.02,"font":"tex","fontWeight":"400","tracking":-0.08,"labelPos":"inside","upper":false,"labelGap":0.35,"textStroke":0.09,"labelReach":0.59,"reliefMode":"engrave","reliefAmt":0.71,"bevel":0.6,"reliefDepth":1.45,"lightAngle":250,"groove":0.43,"edgeRelief":0.99,"mode":"shear","strength":30,"reach":60,"softness":3.05,"wavelength":1.5,"waveWidth":0.16,"speed":1,"rStyle":"sine","rDir":"out","rEmit":"all","rCycle":8,"rSpread":0.75,"rWidth":0.12,"rSteps":4,"rGloss":0.6,"rChirp":0,"rNoise":0,"rNoiseScale":8,"rBoil":1,"rChroma":0,"nodeWt":1.35,"edgeWt":1,"labelWt":1.45,"depthFade":0.2,"invert":false,"procSize":"1536","overlay":0,"overlayColor":"original","palette":"spectral","cStart":"#2d0b59","cEnd":"#fde68a","cSolid":"#ffffff","cNode":"#ffffff","cEdge":"#7fd1ff","cLabel":"#ffb35c","blend":"normal","ovThick":0,"glow":0,"glowAmt":0.6,"useWorkflow":true,"useQuad":false,"quadSrc":"base","quadDetail":0.55,"quadDepth":7,"quadDraw":"lines","quadLineW":0.3,"quadTaper":0.6,"quadDot":0.35,"quadAmt":1,"quadCalm":1,"quadLib":"mosaic","mapMode":"seeds","mapCombine":"add","mapFit":"contain","mapAmt":1,"mapSoft":0.4,"mapAngle":45,"mapThresh":0.86,"mapFeather":3.8,"mapSeedSoft":0,"mapInvert":false,"mapRelief":true},"typeW":{"FLOAT":-1,"SIGMAS":-1,"MODEL":1,"INT":-1,"STG_ADVANCED_PRESET":-1},"view":0,"mapName":null}},
 ];
 const sortedPresets=()=>[...FACTORY,...[...PS.list].sort((a,b)=>(a.created||'').localeCompare(b.created||'')||a.name.localeCompare(b.name))];
@@ -3985,7 +4052,8 @@ function renderPresets(){
   $('#presetUndo').hidden=!PS.undo;
   $('#presetManage').disabled=!PS.list.length;
   const box=$('#presetList'); box.innerHTML='';
-  const ICON={noise:'repeating-radial-gradient(circle at 50% 50%,#1c0a45 0 4px,#a07af5 4px 8px)',logo:`url(${LOGO_SRC}) center/84% auto no-repeat,#0b0b0b`,reja:'url(/displacement/examples/reja-style-00109.webp) center/cover'};
+  const PINS_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 68"><rect width="68" height="68" fill="#0b0b0b"/><g stroke="#f2f2f2" stroke-width="1.5" fill="none"><path d="M46 34Q42 25 40 21Q34 20 28 21Q26 25 22 34Q26 43 28 47Q34 48 40 47Q42 43 46 34Z"/><path d="M62 34Q52 12 47 6Q34 4 21 6Q16 12 6 34Q16 56 21 62Q34 64 47 62Q52 56 62 34Z" stroke-opacity=".7"/></g><g fill="#60fcae"><circle cx="46" cy="34" r="2.6"/><circle cx="40" cy="21" r="2.6"/><circle cx="28" cy="21" r="2.6"/><circle cx="22" cy="34" r="2.6"/><circle cx="28" cy="47" r="2.6"/><circle cx="40" cy="47" r="2.6"/><circle cx="34" cy="34" r="3.4"/></g></svg>`;
+  const ICON={pins:`url("data:image/svg+xml,${encodeURIComponent(PINS_SVG)}") center/cover`,noise:'repeating-radial-gradient(circle at 50% 50%,#1c0a45 0 4px,#a07af5 4px 8px)',logo:`url(${LOGO_SRC}) center/84% auto no-repeat,#0b0b0b`,reja:'url(/displacement/examples/reja-style-00109.webp) center/cover'};
   list.forEach((p,i)=>{ const b=document.createElement('button'); b.className='pdot'; b.setAttribute('role','radio'); b.setAttribute('aria-checked',String(p.id===PS.activeId)); b.setAttribute('aria-pressed',String(p.id===PS.activeId)); b.title=p.name;
     const ic=p.icon&&ICON[p.icon]?`<i class="pic" style="background:${ICON[p.icon].replace(/"/g,'&quot;')}"></i>`:p.thumb?`<i class="pic" style="background:url(${p.thumb}) center/cover"></i>`:`<i class="pic pfake">${esc(p.name.slice(0,2))}</i>`;
     b.innerHTML=`${ic}<span>${esc(p.name.toLowerCase())}${p.tmp?' · tmp':''}</span>`;
@@ -4000,19 +4068,21 @@ async function loadPreset(p){
   if(S.splash) endSplash();
   if(p.special==='noise'){   // the opening: live purple moiré, the logo carved into it
     if(S.logoItem&&!S.items.includes(S.logoItem)) S.items.push(S.logoItem);
+    S.pins={pts:[],links:[]}; S.pinSel=-1; S.pinHist=[]; pinDraw();   // the opening has no hand-placed points
     Object.assign(NZ,NZ_DEMO); S.stoneItem=S.noiseItem; nzSync(); startSplash();
     PS.activeId=p.id; p.sig=lookSig(lookNow()); renderPresets(); return;
   }
   let base=null;
   const content=p.content||FACTORY.find(f=>f.content&&f.name.toLowerCase()===String(p.name||'').trim().toLowerCase())?.content;
   const maps=new Set([...(content?.maps||[]),...(p.mapName&&EXAMPLES[p.mapName]?[p.mapName]:[])]);
-  const res=n=>n==='@logo'?(S.logoItem&&(S.items.includes(S.logoItem)||S.items.push(S.logoItem),S.logoItem)):ensureExample(n);
+  const res=n=>n==='@noise'?(Object.assign(NZ,NZ_DEMO),S.stoneItem=S.noiseItem,S.items.includes(S.noiseItem)||S.items.unshift(S.noiseItem),nzSync(),S.noiseItem):n==='@logo'?(S.logoItem&&(S.items.includes(S.logoItem)||S.items.push(S.logoItem),S.logoItem)):ensureExample(n);
   try{ [base]=await Promise.all([content?res(content.base):null,...[...maps].map(res)]); }catch(e){ console.warn('preset content',e); }
   applyLook(p); PS.activeId=p.id;
   if(p.factory&&!p.mapName&&S.mapItem){   // a built-in with no map leaves none behind
     S.mapItem=null; S.mapImg=null; S.mapName=null; syncControls(); S.dirty=true; }
   if(base&&S.cur!==base){ S.cur=base; pruneSamples(); renderLibrary(); update(0).then(renderNote); }
-  if(p.factory||!p.sig||p.layers) p.sig=lookSig(lookNow());   // built-ins: 'edited' is measured from how they first land
+  if(p.factory||!p.sig||p.layers) p.sig=lookSig(lookNow());
+  if(p.edit&&typeof setPinEdit==='function') setPinEdit(true);   // built-ins: 'edited' is measured from how they first land
   renderPresets();
 }
 function stepPreset(d){
@@ -4248,7 +4318,7 @@ nzSync('none');
   const stage=$('#stage'); let t0=null, hold=null;
   const cancelHold=()=>{ clearTimeout(hold); hold=null; };
   const phone=()=>isNarrow();
-  const onUi=e=>e.target.closest('.panel,.pairfix,.top,.dock,.note');
+  const onUi=e=>e.target.closest('.panel,.pairfix,.top,.dock,.note,.pinedit,.pinchk');
   stage.addEventListener('touchstart',e=>{ if(!phone()||onUi(e)||e.touches.length!==1) { t0=null; return; } const t=e.touches[0]; t0={x:t.clientX,y:t.clientY,time:Date.now()};
     cancelHold(); hold=setTimeout(()=>{ hold=null; t0=null; const on=!$('.app').classList.contains('focus'); setFocus(on); navigator.vibrate?.(15); if(on) toast('hold again to come back'); },450); },{passive:true});
   stage.addEventListener('touchmove',e=>{ if(!t0) return; const t=e.touches[0]; if(Math.hypot(t.clientX-t0.x,t.clientY-t0.y)>10) cancelHold(); },{passive:true});
@@ -4291,10 +4361,13 @@ nzSync('none');
     ['#focusBtn','focus','clears the room so only the image remains. f.'],
     ['.grp[data-grp="save"]','export','choose the size, the name and the shape of what you keep: one view, or the whole set in a zip.'],
     ['.grp[data-grp="rec"]','record','catch the motion, the ripples and waves, and keep it as a video.'],
-    ['.grp[data-grp="presets"]','presets','three places to begin. noise: a purple moiré with the logo carved in. twins: the logo moving itself. comfyui: an image moved by the workflow that made it. tap a circle; yours join them.'],
+    ['.grp[data-grp="presets"]','presets','four places to begin. noise: a purple moiré with the logo carved in. twins: the logo moving itself. points: a quantum lattice of pins you place by hand, no second image. comfyui: an image moved by the workflow that made it. tap a circle; yours join them.'],
     ['.grp[data-grp="noise"]','noise','a pattern that never stops moving: stone, ridges, cells, rings, sigil, moiré, static. color it, then let it be the base, the push, or both. bake it to keep one still.'],
     ['.grp[data-grp="sources"]','maps','everything you brought in. say who is the base, who pushes, and who holds the workflow.'],
     ['.grp[data-grp="regions"]','regions','how the territory around each shape is measured. euclidean, manhattan, or chebyshev.'],
+    ['.pinedit','points','click the picture to drop a pin, drag to move it, shift-click two pins to join them, right-click to remove one. mirror x or y and everything you do is doubled, so sharp shapes come easy.'],
+    ['.pinchk','points','tick it to show your pins on the result and place new ones. untick to hide the markers; the pins keep pushing until you turn off use points.'],
+    ['.grp[data-grp="points"]','points','your own pins. each is a small dent in the picture; join them with lines, or leave them alone. mirror them across x, y or both to draw sharp shapes, or bend the lines into curves.'],
     ['.grp[data-grp="disp"]','displacement','what moves the pixels, and how: ripple, swell, shear. how far, how hard, how soft.'],
     ['.grp[data-grp="map"]','custom map','how the pushing image is heard: as shapes, as heights, as gray, as direction.'],
     ['.grp[data-grp="relief"]','relief','carves the shapes into the surface, or lifts them out. choose where the light comes from.'],
@@ -4314,6 +4387,132 @@ nzSync('none');
 
 /* the overlay amount lives with the other overlay settings, not on top of the displace tile */
 (()=>{ const ov=$('.pairfix .ov'), hint=$('.grp[data-grp="overlay"]>.gb .hint'); if(ov&&hint) hint.after(ov); })();
+
+/* ---------- point editor: click in the displace tile to pin your own displacement ----------
+   Points live in S.pins as 0..1 positions on the picture, so they follow the image size. Symmetry works like Blender's mirror:
+   adding, moving, linking or deleting acts on the mirrored partners too. */
+const PIN_T=[(x,y)=>[x,y],(x,y)=>[1-x,y],(x,y)=>[x,1-y],(x,y)=>[1-x,1-y]];
+const PIN_SYM={off:[0],x:[0,1],y:[0,2],xy:[0,1,2,3]};
+function pinsCopy(src){ const P=src||S.pins; return {pts:(P&&P.pts||[]).map(p=>[+p[0],+p[1]]),links:(P&&P.links||[]).map(l=>[l[0]|0,l[1]|0])}; }
+const pinEditEl=document.createElement('div'); pinEditEl.className='pinedit'; pinEditEl.id='pinEdit';
+pinEditEl.innerHTML='<canvas id="pinCv"></canvas>'+
+  '<div class="pinbar" role="toolbar" aria-label="Point tools"><span class="pbl">mirror</span><button data-sym="x" aria-pressed="false" title="Mirror left and right">x</button><button data-sym="y" aria-pressed="false" title="Mirror top and bottom">y</button>'+
+  '<span class="pbsep"></span><button id="pbJoin" aria-pressed="true" title="Join each new point to the last one">join</button><button id="pbCurve" aria-pressed="false" title="Bend the lines into curves (more in the sidebar)">curve</button><button id="pbUndo" title="Undo (Ctrl/⌘ Z)">undo</button><button id="pbClear" title="Remove every point">clear</button><button id="pinDone" class="pbdone" aria-label="Done editing points">done</button></div>'+
+  '<span class="pinhint">click to add · drag to move · shift-click joins · right-click deletes</span>';
+$('#stage').appendChild(pinEditEl);
+const pinChk=document.createElement('label'); pinChk.className='pinchk'; pinChk.title='Show the points and edit them on the result';
+pinChk.innerHTML='<input type="checkbox" id="pinChk"><span>points</span><b id="pinCount"></b>';
+$('#stage').appendChild(pinChk);
+const pinCv=$('#pinCv'), pinCx=pinCv.getContext('2d');
+function pinSize(){   // the editing canvas sits exactly on the result picture
+  const st=$('#stage').getBoundingClientRect(), g=$('#gl').getBoundingClientRect(), dpr=Math.min(2,devicePixelRatio||1);
+  if(!g.width||!g.height) return;
+  pinCv.style.left=(g.left-st.left)+'px'; pinCv.style.top=(g.top-st.top)+'px'; pinCv.style.width=g.width+'px'; pinCv.style.height=g.height+'px';
+  pinCv.width=Math.round(g.width*dpr); pinCv.height=Math.round(g.height*dpr); pinDraw();
+}
+function pinDraw(){
+  if(!S.pinEdit) return;
+  const W=pinCv.width,H=pinCv.height; if(!W||!H) return; const k=W/(pinCv.clientWidth||W), acc='#60fcae';
+  pinCx.clearRect(0,0,W,H); pinCx.setLineDash([]);
+  const sx=S.pinSym==='x'||S.pinSym==='xy', sy=S.pinSym==='y'||S.pinSym==='xy';
+  pinCx.lineWidth=1*k; pinCx.setLineDash([2*k,4*k]);
+  for(const col of ['rgba(0,0,0,.55)',acc]){ pinCx.strokeStyle=col; pinCx.lineDashOffset=col===acc?0:0;
+    pinCx.beginPath(); if(sx){ pinCx.moveTo(W/2,0); pinCx.lineTo(W/2,H); } if(sy){ pinCx.moveTo(0,H/2); pinCx.lineTo(W,H/2); } pinCx.stroke(); }
+  pinCx.setLineDash([]); pinCx.lineCap='round';
+  const P=S.pins;
+  for(const [w,col] of [[4*k,'rgba(0,0,0,.6)'],[1.6*k,'#f2f2f2']]){ pinCx.lineWidth=w; pinCx.strokeStyle=col;
+    for(const [a,b] of P.links){ const A=P.pts[a],B=P.pts[b]; if(!A||!B) continue; pinCx.beginPath(); pinCx.moveTo(A[0]*W,A[1]*H);
+      if(O.pinBend){ const c=pinCP(A,B,W,H,O.pinBend); pinCx.quadraticCurveTo(c[0],c[1],B[0]*W,B[1]*H); } else pinCx.lineTo(B[0]*W,B[1]*H); pinCx.stroke(); } }
+  P.pts.forEach(([x,y],i)=>{ const sel=i===S.pinSel, r=(sel?6:4.5)*k;
+    pinCx.beginPath(); pinCx.arc(x*W,y*H,r+1.8*k,0,6.2832); pinCx.fillStyle='rgba(0,0,0,.65)'; pinCx.fill();
+    pinCx.beginPath(); pinCx.arc(x*W,y*H,r,0,6.2832); pinCx.fillStyle=sel?acc:'#f2f2f2'; pinCx.fill();
+    if(sel){ pinCx.lineWidth=1.5*k; pinCx.strokeStyle=acc; pinCx.beginPath(); pinCx.arc(x*W,y*H,11*k,0,6.2832); pinCx.stroke(); } });
+}
+function pinSnap(){ S.pinHist.push(JSON.stringify(pinsCopy())); if(S.pinHist.length>60) S.pinHist.shift(); }
+function pinCurveBtn(){ const b=$('#pbCurve'); if(b) b.setAttribute('aria-pressed',String(!!O.pinBend)); }
+function pinCount(){ const n=S.pins.pts.length; const el=$('#pinCount'); if(el) el.textContent=n?String(n):''; }
+function pinsChanged(){
+  if(S.pins.pts.length&&!O.usePins){ O.usePins=true; }
+  pinCount();
+  syncControls(); S.dirty=true; schedule(3); pinDraw();
+}
+const pinNear=(x,y,skip=-1)=>S.pins.pts.findIndex((p,i)=>i!==skip&&Math.abs(p[0]-x)<0.006&&Math.abs(p[1]-y)<0.006*(S.W/Math.max(1,S.H)));
+function pinHit(e){ const r=pinCv.getBoundingClientRect(), x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height; let best=-1,bd=14*14;
+  S.pins.pts.forEach((p,i)=>{ const dx=(p[0]-x)*r.width, dy=(p[1]-y)*r.height, d=dx*dx+dy*dy; if(d<bd){ bd=d; best=i; } });
+  return {x:Math.min(1,Math.max(0,x)),y:Math.min(1,Math.max(0,y)),hit:best}; }
+function pinGroup(i){   // the point and its mirrored partners: [{idx,k}]
+  const out=[{idx:i,k:0}], seen=new Set([i]), p=S.pins.pts[i];
+  for(const k of PIN_SYM[S.pinSym]){ if(!k) continue; const [qx,qy]=PIN_T[k](p[0],p[1]), j=pinNear(qx,qy); if(j>=0&&!seen.has(j)){ seen.add(j); out.push({idx:j,k}); } }
+  return out;
+}
+function pinLinkHas(a,b){ return S.pins.links.findIndex(l=>(l[0]===a&&l[1]===b)||(l[0]===b&&l[1]===a)); }
+function pinAdd(x,y){
+  pinSnap(); const made=[], prev=S.pinSel>=0?S.pins.pts[S.pinSel]:null;
+  for(const k of PIN_SYM[S.pinSym]){ const [px,py]=PIN_T[k](x,y); let idx=pinNear(px,py); if(idx<0){ S.pins.pts.push([px,py]); idx=S.pins.pts.length-1; } made.push({k,idx}); }
+  if(S.pinChain&&prev) for(const m of made){ const [qx,qy]=PIN_T[m.k](prev[0],prev[1]), j=pinNear(qx,qy); if(j>=0&&j!==m.idx&&pinLinkHas(m.idx,j)<0) S.pins.links.push([j,m.idx]); }
+  S.pinSel=made[0].idx; pinsChanged();
+}
+function pinDelete(i){
+  if(i<0||i>=S.pins.pts.length) return; pinSnap();
+  const idxs=pinGroup(i).map(g=>g.idx).sort((a,b)=>b-a);
+  for(const d of idxs){ S.pins.pts.splice(d,1); S.pins.links=S.pins.links.filter(l=>l[0]!==d&&l[1]!==d).map(l=>[l[0]>d?l[0]-1:l[0],l[1]>d?l[1]-1:l[1]]); }
+  S.pinSel=-1; pinsChanged();
+}
+function pinToggleLink(a,b){
+  pinSnap(); const have=pinLinkHas(a,b)>=0, A=S.pins.pts[a], B=S.pins.pts[b];
+  for(const k of PIN_SYM[S.pinSym]){ const i=pinNear(...PIN_T[k](A[0],A[1])), j=pinNear(...PIN_T[k](B[0],B[1])); if(i<0||j<0||i===j) continue;
+    const at=pinLinkHas(i,j); if(have&&at>=0) S.pins.links.splice(at,1); else if(!have&&at<0) S.pins.links.push([i,j]); }
+  pinsChanged();
+}
+function pinUndo(){ const h=S.pinHist.pop(); if(!h) return; S.pins=JSON.parse(h); S.pinSel=-1; pinsChanged(); }
+let pinDrag=null;
+pinCv.addEventListener('pointerdown',e=>{
+  if(e.button!==0) return; e.preventDefault(); const {x,y,hit}=pinHit(e);
+  if(hit>=0&&e.shiftKey&&S.pinSel>=0&&S.pinSel!==hit){ pinToggleLink(S.pinSel,hit); S.pinSel=hit; pinDraw(); return; }
+  if(hit>=0){ S.pinSel=hit; pinDrag={group:pinGroup(hit),moved:false}; pinCv.setPointerCapture(e.pointerId); pinDraw(); return; }
+  pinAdd(x,y);
+});
+pinCv.addEventListener('pointermove',e=>{
+  const {x,y,hit}=pinHit(e);
+  if(!pinDrag){ pinCv.style.cursor=hit>=0?'grab':'crosshair'; return; }
+  if(!pinDrag.moved){ pinSnap(); pinDrag.moved=true; }
+  for(const g of pinDrag.group) S.pins.pts[g.idx]=PIN_T[g.k](x,y);
+  pinsChanged();
+});
+const pinEnd=()=>{ pinDrag=null; };
+pinCv.addEventListener('pointerup',pinEnd); pinCv.addEventListener('pointercancel',pinEnd);
+pinCv.addEventListener('contextmenu',e=>{ e.preventDefault(); const {hit}=pinHit(e); if(hit>=0) pinDelete(hit); });
+document.addEventListener('keydown',e=>{
+  if(!S.pinEdit||e.target.closest('input,select,textarea')) return;
+  if((e.key==='Delete'||e.key==='Backspace')&&S.pinSel>=0){ e.preventDefault(); pinDelete(S.pinSel); }
+  else if((e.metaKey||e.ctrlKey)&&(e.key==='z'||e.key==='Z')){ e.preventDefault(); e.stopImmediatePropagation(); pinUndo(); }
+},true);
+function setPinEdit(on){
+  S.pinEdit=on; pinEditEl.classList.toggle('on',on); document.body.classList.toggle('pin-editing',on); $('#pinChk').checked=on;
+  $('#pinEditBtn').setAttribute('aria-pressed',String(on)); $('#pinEditBtn').textContent=on?'Done editing':'Edit points';
+  if(on){ pinSize(); S.pinSel=-1; } 
+}
+function setPinSym(v){
+  S.pinSym=v; const x=v==='x'||v==='xy', y=v==='y'||v==='xy';
+  $$('#pinSym button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));
+  $$('.pinbar [data-sym]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sym==='x'?x:y)));
+  pinDraw();
+}
+function setPinChain(on){ S.pinChain=on; $('#pinChain').checked=on; $('#pbJoin').setAttribute('aria-pressed',String(on)); }
+$('#pinEditBtn').addEventListener('click',()=>setPinEdit(!S.pinEdit));
+$('#pinChk').addEventListener('change',e=>setPinEdit(e.target.checked));
+$('#pinDone').addEventListener('click',()=>setPinEdit(false));
+$('#pinUndo').addEventListener('click',pinUndo); $('#pbUndo').addEventListener('click',pinUndo);
+const pinClear=()=>{ if(!S.pins.pts.length) return; pinSnap(); S.pins={pts:[],links:[]}; S.pinSel=-1; pinsChanged(); };
+$('#pinClear').addEventListener('click',pinClear); $('#pbClear').addEventListener('click',pinClear);
+$$('#pinSym button').forEach(b=>b.addEventListener('click',()=>setPinSym(b.dataset.v)));
+$$('.pinbar [data-sym]').forEach(b=>b.addEventListener('click',()=>{ const x=S.pinSym==='x'||S.pinSym==='xy', y=S.pinSym==='y'||S.pinSym==='xy', t=b.dataset.sym;
+  const nx=t==='x'?!x:x, ny=t==='y'?!y:y; setPinSym(nx&&ny?'xy':nx?'x':ny?'y':'off'); }));
+setPinSym('off');
+$('#pinChain').addEventListener('change',e=>setPinChain(e.target.checked));
+$('#pbJoin').addEventListener('click',()=>setPinChain(!S.pinChain));
+$('#pbCurve').addEventListener('click',()=>{ O.pinBend=O.pinBend?0:0.4; syncControls(); schedule(3); pinDraw(); });
+new ResizeObserver(()=>{ if(S.pinEdit) pinSize(); }).observe($('#stage'));
 
 /* ---------- bundled examples ----------
    Real images shipped next to the page (pixels as WebP; a ComfyUI workflow + prompt as JSON beside it).
