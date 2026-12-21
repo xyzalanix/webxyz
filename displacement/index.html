@@ -1200,6 +1200,10 @@ body.comfy-off .panel .comfy{opacity:.25!important;pointer-events:none}
 .pinchk:has(input:checked) b{color:var(--accent)}
 .app.focus .pinchk,body.intro-open .pinchk{display:none!important}
 @media (max-width:600px){ .pinbar{top:36px;right:6px;flex-wrap:wrap;max-width:calc(100% - 12px)} .pinchk{top:6px;right:8px} .pinhint{display:none} }
+
+/* hidden groups stay hidden even in the sidebar; the pause control lives in the dock, and only on desktop */
+.panel .grp[hidden]{display:none!important}
+@media (max-width:600px){ #play{display:none!important} }
 </style>
 </head>
 <body>
@@ -1217,6 +1221,7 @@ body.comfy-off .panel .comfy{opacity:.25!important;pointer-events:none}
       <button class="btn aboutbtn" id="introBtn" title="What this is, and how to start">about</button>
       <div class="dock" aria-label="View">
         <div class="viewkeys">
+        <button class="focuslink" id="play" title="Pause or play the animation (Space)">pause (space)</button>
         <button class="focuslink" id="focusBtn" aria-pressed="false" title="Hide the panels and give the preview the whole window (F)">focus (f)</button>
         <button class="focuslink" id="saveTop" title="Quick save: the current view with your export settings (S, or Ctrl/⌘+S)">save (s)</button>
       </div>
@@ -1395,14 +1400,28 @@ body.comfy-off .panel .comfy{opacity:.25!important;pointer-events:none}
         <div class="seg nzlink" id="nzLink" role="group" aria-label="Where the live noise goes"><button data-v="base" title="Live noise is the base texture">base</button><button data-v="map" title="Live noise displaces the base">displace</button></div></div>
       <div class="srbtns"><button class="btn sm" id="nzRoll" title="New seed (click the preview too)">reroll</button><button class="btn sm" id="nzBake" title="Copy the current noise into the library as a fixed image">bake to library</button></div>
     </div></details>
-    <details class="grp" data-grp="sources"><summary><span class="gt">Maps</span><span class="gs" id="sum-sources"></span></summary><div class="gb">
-      <div class="srcard srccard" data-role="map">
-        <div class="sk"><span class="tag map">Displacement sources</span><span class="skm">what pushes the pixels</span></div>
+    <div class="cat">Sources</div>
+    <details class="grp" data-grp="wfsrc"><summary><span class="gt">Workflow</span><span class="gs" id="sum-wfsrc"></span></summary><div class="gb">
+      <p class="hint">Reads the ComfyUI workflow saved inside an image and turns its nodes and links into the shapes that push.</p>
         <div class="srrow">
           <label class="check"><input type="checkbox" id="useWorkflow" data-opt="useWorkflow" data-lv="3">Workflow diagram</label>
           <select id="wfSrc" aria-label="Which image the workflow comes from"></select>
         </div>
         <div class="srmeta" id="wfMeta"></div>
+      <div class="sub">How hard each part pushes</div>
+      <div class="row"><label for="nodeWt">Node weight</label><output data-for="nodeWt"></output>
+        <input type="range" id="nodeWt" data-opt="nodeWt" data-lv="4" min="-2" max="2" step="0.05"></div>
+      <div class="row"><label for="edgeWt">Edge weight</label><output data-for="edgeWt"></output>
+        <input type="range" id="edgeWt" data-opt="edgeWt" data-lv="4" min="-2" max="2" step="0.05"></div>
+      <div class="row"><label for="labelWt">Label weight</label><output data-for="labelWt"></output>
+        <input type="range" id="labelWt" data-opt="labelWt" data-lv="4" min="-2" max="2" step="0.05"></div>
+      <div class="row"><label for="labelReach">Label reach</label><output data-for="labelReach"></output>
+        <input type="range" id="labelReach" data-opt="labelReach" data-lv="4" min="0.03" max="1.5" step="0.01"></div>
+      <p class="hint">A shorter label reach keeps letters crisp inside the broader swell of nodes and edges.</p>
+      <div class="row"><label for="depthFade">Depth emphasis</label><output data-for="depthFade"></output>
+        <input type="range" id="depthFade" data-opt="depthFade" data-lv="4" min="-1" max="1" step="0.05"></div>
+    </div></details>
+    <details class="grp" data-grp="quad"><summary><span class="gt">Quadtree</span><span class="gs" id="sum-quad"></span></summary><div class="gb">
         <div class="srrow quadrow">
           <label class="check"><input type="checkbox" id="useQuad" data-opt="useQuad" data-lv="3">Image quadtree</label>
           <select id="quadSrc" data-opt="quadSrc" data-lv="3" aria-label="Which image the quadtree splits"><option value="base">splits the base</option><option value="map">splits the map (slot 2)</option></select>
@@ -1429,6 +1448,8 @@ body.comfy-off .panel .comfy{opacity:.25!important;pointer-events:none}
           <div class="row"><label for="quadLib">Q on a card saves</label>
             <select id="quadLib" data-opt="quadLib" data-lv="9"><option value="mosaic">Mosaic (average colours)</option><option value="depth">Cells shaded by split depth</option><option value="lines">Split lines</option></select></div>
         </div>
+    </div></details>
+    <details class="grp" data-grp="map" id="mapgrp"><summary><span class="gt">Map image</span><span class="gs" id="mapinfo"></span></summary><div class="gb">
         <div class="srsub">Map image (slot 2)</div>
         <p class="srmeta" id="mapNone">No map image. Put one in slot 2 to read it as shapes, height or vectors.</p>
         <div class="srmapctl" id="mapCtl" hidden>
@@ -1442,97 +1463,7 @@ body.comfy-off .panel .comfy{opacity:.25!important;pointer-events:none}
         <p class="hint" id="maphint"></p>
         <div class="row"><label for="mapAmt">Amount</label><output data-for="mapAmt"></output>
           <input type="range" id="mapAmt" data-opt="mapAmt" data-lv="4" min="-2" max="2" step="0.01"></div>
-        </div>
-      </div>
-    </div></details>
-    <details class="grp" data-grp="regions"><summary><span class="gt">Regions</span><span class="gs" id="sum-regions"></span></summary><div class="gb">
-      <div class="seg" data-opt="distMetric" data-lv="3" role="group" aria-label="Distance metric">
-        <button data-value="euclidean">Euclidean</button><button data-value="manhattan">Manhattan</button><button data-value="chebyshev">Chebyshev</button>
-      </div>
-      <p class="hint">How the territory around each shape is measured. It redraws the same flood with a different distance: the regions, the distance map, the relief and the edges all follow.</p>
-    </div></details>
-    </section>
-
- 
-    <div class="cat">Effect</div>
-    <details class="grp" data-grp="disp">
-      <summary><span class="gt">Displacement</span><span class="gs" id="sum-disp"></span></summary>
-      <div class="gb">
-      <div class="btns" id="playrow"><button class="btn sm" id="play">Pause</button><span class="hint">Space toggles the animation.</span></div>
-      <div class="seg" data-opt="mode" data-lv="4" role="group" aria-label="Mode">
-        <button data-value="swell">Swell</button><button data-value="shear">Shear</button><button data-value="ripple">Ripple</button>
-      </div>
-      <p class="hint" id="modehint"></p>
-      <div class="row"><label for="strength">Strength</label><output data-for="strength"></output>
-        <input type="range" id="strength" data-opt="strength" data-lv="4" min="0" max="30" step="0.1"></div>
-      <div class="row"><label for="reach">Reach</label><output data-for="reach"></output>
-        <input type="range" id="reach" data-opt="reach" data-lv="4" min="0.5" max="60" step="0.5"></div>
-      <div class="row"><label for="softness">Falloff curve</label><output data-for="softness"></output>
-        <input type="range" id="softness" data-opt="softness" data-lv="4" min="0.25" max="6" step="0.05"></div>
-      <div class="row" data-modes="ripple"><label for="wavelength">Wavelength</label><output data-for="wavelength"></output>
-        <input type="range" id="wavelength" data-opt="wavelength" data-lv="4" min="0.5" max="20" step="0.1"></div>
-      <div class="row" data-modes="ripple flow"><label for="speed">Speed</label><output data-for="speed"></output>
-        <input type="range" id="speed" data-opt="speed" data-lv="4" min="0" max="4" step="0.05"></div>
-      <div class="sub" data-modes="ripple">Ripple</div>
-      <div class="seg" data-modes="ripple" data-opt="rDir" data-lv="4" role="group" aria-label="Ripple direction">
-        <button data-value="out">Outward</button><button data-value="in">Inward</button>
-      </div>
-      <div class="row" data-modes="ripple"><label for="rEmit">Emission</label>
-        <select id="rEmit" data-opt="rEmit" data-lv="4">
-          <option value="all">All at once</option><option value="seq">In execution order</option><option value="type">Wavelength by link type</option>
-          <option value="phase">Own phase per element</option><option value="interfere">Interference</option>
-        </select></div>
-      <p class="hint" data-modes="ripple" id="remithint"></p>
-      <div class="row" data-modes="ripple" data-re="seq"><label for="rCycle">Cycle length</label><output data-for="rCycle"></output>
-        <input type="range" id="rCycle" data-opt="rCycle" data-lv="4" min="2" max="24" step="0.5"></div>
-      <div class="row" data-modes="ripple" data-re="seq"><label for="rSpread">Stagger</label><output data-for="rSpread"></output>
-        <input type="range" id="rSpread" data-opt="rSpread" data-lv="4" min="0.1" max="0.8" step="0.01"></div>
-      <div class="row" data-modes="ripple"><label for="rChirp">Chirp</label><output data-for="rChirp"></output>
-        <input type="range" id="rChirp" data-opt="rChirp" data-lv="4" min="-1" max="1" step="0.05"></div>
-      <div class="row" data-modes="ripple"><label for="rNoise">Noise warp</label><output data-for="rNoise"></output>
-        <input type="range" id="rNoise" data-opt="rNoise" data-lv="4" min="0" max="1" step="0.01"></div>
-      <div class="row" data-modes="ripple" data-rn><label for="rNoiseScale">Noise size</label><output data-for="rNoiseScale"></output>
-        <input type="range" id="rNoiseScale" data-opt="rNoiseScale" data-lv="4" min="1" max="30" step="0.5"></div>
-      <div class="row" data-modes="ripple" data-rn><label for="rBoil">Noise motion</label><output data-for="rBoil"></output>
-        <input type="range" id="rBoil" data-opt="rBoil" data-lv="4" min="0" max="3" step="1"></div>
-      <div class="row" data-modes="ripple"><label for="rChroma">Chromatic</label><output data-for="rChroma"></output>
-        <input type="range" id="rChroma" data-opt="rChroma" data-lv="4" min="0" max="1" step="0.01"></div>
-      <div class="sub">Weights</div>
-      <div class="row"><label for="nodeWt">Node weight</label><output data-for="nodeWt"></output>
-        <input type="range" id="nodeWt" data-opt="nodeWt" data-lv="4" min="-2" max="2" step="0.05"></div>
-      <div class="row"><label for="edgeWt">Edge weight</label><output data-for="edgeWt"></output>
-        <input type="range" id="edgeWt" data-opt="edgeWt" data-lv="4" min="-2" max="2" step="0.05"></div>
-      <div class="row"><label for="labelWt">Label weight</label><output data-for="labelWt"></output>
-        <input type="range" id="labelWt" data-opt="labelWt" data-lv="4" min="-2" max="2" step="0.05"></div>
-      <div class="row"><label for="labelReach">Label reach</label><output data-for="labelReach"></output>
-        <input type="range" id="labelReach" data-opt="labelReach" data-lv="4" min="0.03" max="1.5" step="0.01"></div>
-      <p class="hint">A shorter label reach keeps letters crisp inside the broader swell of nodes and edges.</p>
-      <div class="row"><label for="depthFade">Depth emphasis</label><output data-for="depthFade"></output>
-        <input type="range" id="depthFade" data-opt="depthFade" data-lv="4" min="-1" max="1" step="0.05"></div>
-      <label class="check"><input type="checkbox" id="invert" data-opt="invert" data-lv="4">Invert direction</label>
-    
-      </div>
-    </details>
-    <details class="grp" data-grp="points"><summary><span class="gt">Points</span><span class="gs" id="sum-points"></span></summary><div class="gb">
-      <p class="hint">Pin your own displacement, right on the result. Click the picture to drop a point: each one is a small dent, and they can be joined by lines or left alone. They push on top of whatever else is displacing, or on their own.</p>
-      <div class="srbtns"><button class="btn sm" id="pinEditBtn" aria-pressed="false">Edit points</button><button class="btn sm" id="pinUndo">Undo</button><button class="btn sm" id="pinClear">Clear</button></div>
-      <label class="check"><input type="checkbox" id="usePins" data-opt="usePins" data-lv="3">Use points</label>
-      <div class="row"><label>Symmetry</label><div class="seg" id="pinSym" role="group" aria-label="Symmetry">
-        <button data-v="off">Off</button><button data-v="x" title="Mirror left and right">X</button><button data-v="y" title="Mirror top and bottom">Y</button><button data-v="xy" title="Mirror both ways">XY</button></div></div>
-      <label class="check"><input type="checkbox" id="pinChain" checked>Join each new point to the last one</label>
-      <div class="row"><label for="pinSize">Dent size</label><output data-for="pinSize"></output>
-        <input type="range" id="pinSize" data-opt="pinSize" data-lv="3" min="0.3" max="8" step="0.1"></div>
-      <div class="row"><label for="pinLine">Line width</label><output data-for="pinLine"></output>
-        <input type="range" id="pinLine" data-opt="pinLine" data-lv="3" min="0.1" max="3" step="0.05"></div>
-      <div class="row"><label for="pinBend">Curve</label><output data-for="pinBend"></output>
-        <input type="range" id="pinBend" data-opt="pinBend" data-lv="3" min="-1" max="1" step="0.05"></div>
-      <div class="row"><label for="pinAmt">Strength</label><output data-for="pinAmt"></output>
-        <input type="range" id="pinAmt" data-opt="pinAmt" data-lv="4" min="0" max="2" step="0.05"></div>
-    </div></details>
-    <details class="grp" data-grp="map" id="mapgrp">
-      <summary><span class="gt">Custom map</span><span class="gs" id="mapinfo"></span></summary>
-      <div class="gb">
-
+        
         <div class="row"><label for="mapCombine">With the workflow</label>
           <select id="mapCombine" data-opt="mapCombine" data-lv="3">
             <option value="add">Add both</option><option value="replace">Map only</option>
@@ -1554,8 +1485,46 @@ body.comfy-off .panel .comfy{opacity:.25!important;pointer-events:none}
         <label class="check" data-mm="seeds height mono"><input type="checkbox" id="mapInvert" data-opt="mapInvert" data-lv="3">Invert</label>
         <label class="check" data-mm="height"><input type="checkbox" id="mapRelief" data-opt="mapRelief" data-lv="4">Use it for the relief shading too</label>
               
+        </div>
+    </div></details>
+    <details class="grp" data-grp="points"><summary><span class="gt">Points</span><span class="gs" id="sum-points"></span></summary><div class="gb">
+      <p class="hint">Pin your own displacement. Tick “points” at the top of the result, then click the picture to drop points. Mirror, join, curve and undo are in the toolbar that appears there.</p>
+      <label class="check"><input type="checkbox" id="usePins" data-opt="usePins" data-lv="3">Use points</label>
+      <div class="row"><label for="pinSize">Dent size</label><output data-for="pinSize"></output>
+        <input type="range" id="pinSize" data-opt="pinSize" data-lv="3" min="0.3" max="8" step="0.1"></div>
+      <div class="row"><label for="pinLine">Line width</label><output data-for="pinLine"></output>
+        <input type="range" id="pinLine" data-opt="pinLine" data-lv="3" min="0.1" max="3" step="0.05"></div>
+      <div class="row"><label for="pinBend">Curve</label><output data-for="pinBend"></output>
+        <input type="range" id="pinBend" data-opt="pinBend" data-lv="3" min="-2" max="2" step="0.05"></div>
+      <div class="row"><label for="pinAmt">Point strength</label><output data-for="pinAmt"></output>
+        <input type="range" id="pinAmt" data-opt="pinAmt" data-lv="4" min="0" max="2" step="0.05"></div>
+    </div></details>
+    </section>
+
+    <div class="cat">Effect</div>
+    <details class="grp" data-grp="disp">
+      <summary><span class="gt">Displacement</span><span class="gs" id="sum-disp"></span></summary>
+      <div class="gb">
+      <div class="seg" data-opt="mode" data-lv="4" role="group" aria-label="Mode">
+        <button data-value="swell">Swell</button><button data-value="shear">Shear</button><button data-value="ripple">Ripple</button>
+      </div>
+      <p class="hint" id="modehint"></p>
+      <div class="row"><label for="strength">Strength</label><output data-for="strength"></output>
+        <input type="range" id="strength" data-opt="strength" data-lv="4" min="0" max="30" step="0.1"></div>
+      <div class="row"><label for="reach">Reach</label><output data-for="reach"></output>
+        <input type="range" id="reach" data-opt="reach" data-lv="4" min="0.5" max="60" step="0.5"></div>
+      <div class="row"><label for="softness">Falloff curve</label><output data-for="softness"></output>
+        <input type="range" id="softness" data-opt="softness" data-lv="4" min="0.25" max="6" step="0.05"></div>
+      <div class="row" data-modes="ripple"><label for="wavelength">Wavelength</label><output data-for="wavelength"></output>
+        <input type="range" id="wavelength" data-opt="wavelength" data-lv="4" min="0.5" max="20" step="0.1"></div>
+      <div class="row" data-modes="ripple flow"><label for="speed">Speed</label><output data-for="speed"></output>
+        <input type="range" id="speed" data-opt="speed" data-lv="4" min="0" max="4" step="0.05"></div>
+      <label class="check"><input type="checkbox" id="invert" data-opt="invert" data-lv="4">Invert direction</label>
+      <div class="row"><label>Distance</label><div class="seg" data-opt="distMetric" data-lv="3" role="group" aria-label="How territory around each shape is measured" title="How the territory around each shape is measured: the regions, the distance map, the relief and the edges all follow">
+        <button data-value="euclidean">Euclid</button><button data-value="manhattan">Manhattan</button><button data-value="chebyshev">Chebyshev</button></div></div>
       </div>
     </details>
+
     <details class="grp" data-grp="relief">
       <summary><span class="gt">Relief</span><span class="gs" id="sum-relief"></span></summary>
       <div class="gb">
@@ -1581,7 +1550,6 @@ body.comfy-off .panel .comfy{opacity:.25!important;pointer-events:none}
 
     
 
-    <!-- <div class="cat">Look</div> -->
     <details class="grp" data-grp="overlay">
       <summary><span class="gt">Overlay</span><span class="gs" id="sum-ov"></span></summary>
       <div class="gb">
@@ -2343,8 +2311,8 @@ function addPinSeeds(){
   const P=S.pins; if(!O.usePins||!P||!P.pts.length) return 0;
   const W=S.W,H=S.H,minS=Math.min(W,H), ctx=seedCtx, r=Math.max(1.5,O.pinSize/100*minS/2), lw=Math.max(1.2,O.pinLine/100*minS);
   ctx.save(); ctx.fillStyle=ctx.strokeStyle='rgb(240,200,192)'; ctx.lineCap='round'; ctx.lineWidth=lw;
-  for(const [a,b] of P.links){ const A=P.pts[a],B=P.pts[b]; if(!A||!B) continue; ctx.beginPath(); ctx.moveTo(A[0]*W,A[1]*H);
-    if(O.pinBend){ const c=pinCP(A,B,W,H,O.pinBend); ctx.quadraticCurveTo(c[0],c[1],B[0]*W,B[1]*H); } else ctx.lineTo(B[0]*W,B[1]*H); ctx.stroke(); }
+  for(const [a,b,m] of P.links){ const A=P.pts[a],B=P.pts[b]; if(!A||!B) continue; ctx.beginPath(); ctx.moveTo(A[0]*W,A[1]*H); const bend=O.pinBend*(m??1);
+    if(bend){ const c=pinCP(A,B,W,H,bend); ctx.quadraticCurveTo(c[0],c[1],B[0]*W,B[1]*H); } else ctx.lineTo(B[0]*W,B[1]*H); ctx.stroke(); }
   for(const [x,y] of P.pts){ ctx.beginPath(); ctx.arc(x*W,y*H,r,0,6.2832); ctx.fill(); }
   ctx.restore(); return P.pts.length;
 }
@@ -2860,7 +2828,7 @@ function syncControls(){
   $$('[data-rs]').forEach(r=>r.hidden=O.mode!=='ripple'||r.dataset.rs!==O.rStyle);
   $$('[data-re]').forEach(r=>r.hidden=O.mode!=='ripple'||r.dataset.re!==O.rEmit);
   $$('[data-rn]').forEach(r=>r.hidden=O.mode!=='ripple'||!(O.rNoise>0));
-$('#remithint').textContent=REMITHINT[O.rEmit]||'';
+
   $$('[data-if="labels"]').forEach(r=>r.hidden=O.labelMode==='off');
   $('#fontWeight').disabled=!!SINGLE_WEIGHT[O.font]; $('#fontWeight').title=SINGLE_WEIGHT[O.font]?'This typeface has a single weight':'';
   $$('[data-if="short"]').forEach(r=>r.hidden=O.labelMode!=='short');
@@ -2871,8 +2839,8 @@ $('#remithint').textContent=REMITHINT[O.rEmit]||'';
   $$('[data-glow]').forEach(r=>r.hidden=!(O.glow>0));
   if(S.cur){ renderLegend(); if(S.cur.graph) renderGraphInfo(); }
   $('#modehint').textContent=MODEHINT[O.mode];
-  $('#play').textContent=S.playing?'Pause':'Play';
-  $('#playrow').hidden=!(O.mode==='ripple'||O.mode==='flow');
+  $('#play').textContent=S.playing?'pause (space)':'play (space)';
+  $('#play').hidden=!(O.mode==='ripple'||O.mode==='flow');   // transport lives in the dock, and only when something moves
   if(S.items) { renderSources(); renderSummaries(); }
 }
 $$('[data-opt]').forEach(el=>{
@@ -3672,7 +3640,14 @@ function makeDepth(it,{useAsMap=false}={}){
 const wfItem=()=>(S.wfSrc&&S.items.includes(S.wfSrc))?S.wfSrc:S.cur;
 /* the ComfyUI rail section (workflow graph, nodes & edges, labels) only works while a ComfyUI workflow is in use:
    the workflow source is on and the image it reads has a workflow with nodes. Otherwise it's dimmed and its drawers close. */
+/* the Workflow drawer only exists while a ComfyUI image is around: the base, a chosen workflow source, or any image of your own that carries one */
+function syncWfDrawer(){
+  const g=$('.grp[data-grp="wfsrc"]'); if(!g) return;
+  const has=!!(S.cur?.meta||S.wfSrc||S.items.some(i=>i.meta&&!i.sample&&!i.loading));
+  g.hidden=!has; if(!has) g.open=false;
+}
 function syncComfy(){
+  syncWfDrawer();
   const on=!!(O.useWorkflow&&S.cur?.graph?.nodes?.length);
   document.body.classList.toggle('comfy-off',!on);
   if(!on) $$('.grp.comfy[open]').forEach(d=>d.open=false);
@@ -3727,6 +3702,7 @@ async function addFiles(files,role){
   if(!assigned) toast(list.length>1?'Those images could not be read':'That image could not be read');
 }
 function renderLibrary(){
+  syncWfDrawer();
   const strip=$('#strip'); strip.querySelectorAll('.item').forEach(e=>e.remove());
   const add=strip.querySelector('.add'), wf=wfItem(), only=S.items.length<2;
   S.items.forEach(it=>{
@@ -3913,12 +3889,10 @@ function renderSummaries(){
   $('#sum-relief').textContent=O.reliefMode==='off'?'off':`${O.reliefMode==='engrave'?'engraved':'raised'} · ${O.lightAngle}°`;
   $('#sum-ov').textContent=O.overlay>0?`${Math.round(O.overlay*100)}% · ${O.overlayColor}`:'off';
   $('#mapinfo').textContent=S.mapItem?`${O.mapMode} · ${O.mapCombine==='replace'?'map only':'added'}`:'';
-  $('#mapgrp').hidden=!S.mapItem;
   if(S.cur) syncComfy();
   if(typeof nzSyncLink==='function') nzSyncLink();
-  $('#sum-sources').textContent=[O.useWorkflow&&'workflow',O.useQuad&&'quadtree',S.mapItem&&'map'].filter(Boolean).join(' + ')||'none';
+  $('#sum-wfsrc').textContent=O.useWorkflow?'on':'off'; $('#sum-quad').textContent=O.useQuad?'on':'off';
   $('#sum-points').textContent=S.pins.pts.length?`${S.pins.pts.length} ${S.pins.pts.length===1?'point':'points'}${O.usePins?'':' · off'}`:'';
-  $('#sum-regions').textContent=O.distMetric==='euclidean'?'euclidean':O.distMetric;
 }
 
 $('#importset').addEventListener('click',()=>{
@@ -4020,12 +3994,12 @@ function factoryLook(over){
 }
 const LOGO_NAME='miscgen-logo-map.png';
 const twinLook=()=>{ const l=factoryLook(SPLASH); l.mapName=LOGO_NAME; return l; };
-/* a quantum lattice: a nucleus, an inner and an outer ring of six, each outer point holding two inner ones; the lines bow outward like orbitals */
-const POINTS_START={"pts":[[0.5956,0.5],[0.5478,0.6472],[0.4522,0.6472],[0.4044,0.5],[0.4522,0.3528],[0.5478,0.3528],[0.6754,0.68],[0.5,0.86],[0.3246,0.68],[0.3246,0.32],[0.5,0.14],[0.6754,0.32],[0.5,0.5]],"links":[[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[6,7],[7,8],[8,9],[9,10],[10,11],[11,6],[6,0],[6,1],[7,1],[7,2],[8,2],[8,3],[9,3],[9,4],[10,4],[10,5],[11,5],[11,0]]};
+/* barbed wire: two twisted wires across the picture. each wire is a pair of strands that bow apart and swap at every node, with a crossed barb at every other node (m=0 keeps the barbs straight) */
+const POINTS_START={"pts":[[0.1,0.33],[0.2,0.33],[0.3,0.33],[0.4,0.33],[0.5,0.33],[0.6,0.33],[0.7,0.33],[0.8,0.33],[0.9,0.33],[0.166,0.215],[0.234,0.445],[0.166,0.445],[0.234,0.215],[0.366,0.215],[0.434,0.445],[0.366,0.445],[0.434,0.215],[0.566,0.215],[0.634,0.445],[0.566,0.445],[0.634,0.215],[0.766,0.215],[0.834,0.445],[0.766,0.445],[0.834,0.215],[0.1,0.67],[0.2,0.67],[0.3,0.67],[0.4,0.67],[0.5,0.67],[0.6,0.67],[0.7,0.67],[0.8,0.67],[0.9,0.67],[0.166,0.555],[0.234,0.785],[0.166,0.785],[0.234,0.555],[0.366,0.555],[0.434,0.785],[0.366,0.785],[0.434,0.555],[0.566,0.555],[0.634,0.785],[0.566,0.785],[0.634,0.555],[0.766,0.555],[0.834,0.785],[0.766,0.785],[0.834,0.555]],"links":[[0,1,1],[0,1,-1],[1,2,-1],[1,2,1],[2,3,1],[2,3,-1],[3,4,-1],[3,4,1],[4,5,1],[4,5,-1],[5,6,-1],[5,6,1],[6,7,1],[6,7,-1],[7,8,-1],[7,8,1],[9,10,0],[11,12,0],[13,14,0],[15,16,0],[17,18,0],[19,20,0],[21,22,0],[23,24,0],[25,26,1],[25,26,-1],[26,27,-1],[26,27,1],[27,28,1],[27,28,-1],[28,29,-1],[28,29,1],[29,30,1],[29,30,-1],[30,31,-1],[30,31,1],[31,32,1],[31,32,-1],[32,33,-1],[32,33,1],[34,35,0],[36,37,0],[38,39,0],[40,41,0],[42,43,0],[44,45,0],[46,47,0],[48,49,0]]};
 const FACTORY=[
   {id:'f-noise',name:'Noise',icon:'noise',factory:true,special:'noise',...factoryLook(SPLASH)},
   {id:'f-twins',name:'Twins',icon:'logo',factory:true,content:{base:'@logo',maps:['@logo']},...twinLook()},
-  {id:'f-points',name:'Points',icon:'pins',factory:true,edit:true,content:{base:'@noise'},...factoryLook({...SPLASH,strength:12,usePins:true,pinSize:1.5,pinLine:0.4,pinAmt:1.2,pinBend:0.35}),pins:POINTS_START},
+  {id:'f-points',name:'Points',icon:'pins',factory:true,edit:true,content:{base:'@noise'},...factoryLook({...SPLASH,strength:12,usePins:true,pinSize:1.1,pinLine:0.32,pinAmt:1.2,pinBend:1.7}),pins:POINTS_START},
   {id:'f-comfyui',name:'ComfyUI',icon:'reja',factory:true,content:{base:'Reja_Style_00109_.png'},...{"settings":{"collapseReroutes":false,"hideBypassed":true,"dropNotes":true,"direction":"auto","treePull":true,"routing":"POLYLINE","nodeSpacing":85,"layerSpacing":38,"margin":6.5,"nodeStyle":"filled","nodeH":89,"nodeWidth":"fit","outlineW":1.8,"edgeW":0.35,"radius":0.5,"dash":0,"ports":true,"taper":-0.75,"labelMode":"both","abbrLen":4,"textSize":2.02,"font":"tex","fontWeight":"400","tracking":-0.08,"labelPos":"inside","upper":false,"labelGap":0.35,"textStroke":0.09,"labelReach":0.59,"reliefMode":"engrave","reliefAmt":0.71,"bevel":0.6,"reliefDepth":1.45,"lightAngle":250,"groove":0.43,"edgeRelief":0.99,"mode":"shear","strength":30,"reach":60,"softness":3.05,"wavelength":1.5,"waveWidth":0.16,"speed":1,"rStyle":"sine","rDir":"out","rEmit":"all","rCycle":8,"rSpread":0.75,"rWidth":0.12,"rSteps":4,"rGloss":0.6,"rChirp":0,"rNoise":0,"rNoiseScale":8,"rBoil":1,"rChroma":0,"nodeWt":1.35,"edgeWt":1,"labelWt":1.45,"depthFade":0.2,"invert":false,"procSize":"1536","overlay":0,"overlayColor":"original","palette":"spectral","cStart":"#2d0b59","cEnd":"#fde68a","cSolid":"#ffffff","cNode":"#ffffff","cEdge":"#7fd1ff","cLabel":"#ffb35c","blend":"normal","ovThick":0,"glow":0,"glowAmt":0.6,"useWorkflow":true,"useQuad":false,"quadSrc":"base","quadDetail":0.55,"quadDepth":7,"quadDraw":"lines","quadLineW":0.3,"quadTaper":0.6,"quadDot":0.35,"quadAmt":1,"quadCalm":1,"quadLib":"mosaic","mapMode":"seeds","mapCombine":"add","mapFit":"contain","mapAmt":1,"mapSoft":0.4,"mapAngle":45,"mapThresh":0.86,"mapFeather":3.8,"mapSeedSoft":0,"mapInvert":false,"mapRelief":true},"typeW":{"FLOAT":-1,"SIGMAS":-1,"MODEL":1,"INT":-1,"STG_ADVANCED_PRESET":-1},"view":0,"mapName":null}},
 ];
 const sortedPresets=()=>[...FACTORY,...[...PS.list].sort((a,b)=>(a.created||'').localeCompare(b.created||'')||a.name.localeCompare(b.name))];
@@ -4052,7 +4026,7 @@ function renderPresets(){
   $('#presetUndo').hidden=!PS.undo;
   $('#presetManage').disabled=!PS.list.length;
   const box=$('#presetList'); box.innerHTML='';
-  const PINS_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 68"><rect width="68" height="68" fill="#0b0b0b"/><g stroke="#f2f2f2" stroke-width="1.5" fill="none"><path d="M46 34Q42 25 40 21Q34 20 28 21Q26 25 22 34Q26 43 28 47Q34 48 40 47Q42 43 46 34Z"/><path d="M62 34Q52 12 47 6Q34 4 21 6Q16 12 6 34Q16 56 21 62Q34 64 47 62Q52 56 62 34Z" stroke-opacity=".7"/></g><g fill="#60fcae"><circle cx="46" cy="34" r="2.6"/><circle cx="40" cy="21" r="2.6"/><circle cx="28" cy="21" r="2.6"/><circle cx="22" cy="34" r="2.6"/><circle cx="28" cy="47" r="2.6"/><circle cx="40" cy="47" r="2.6"/><circle cx="34" cy="34" r="3.4"/></g></svg>`;
+  const PINS_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 68"><rect width="68" height="68" fill="#0b0b0b"/><g stroke="#f2f2f2" stroke-width="1.5" fill="none"><path d="M4 34Q15 18 26 34T48 34T64 34"/><path d="M4 34Q15 50 26 34T48 34T64 34"/></g><g stroke="#60fcae" stroke-width="1.5"><path d="M20 24 32 44M32 24 20 44"/><path d="M42 24 54 44M54 24 42 44"/></g><g fill="#60fcae"><circle cx="26" cy="34" r="2.6"/><circle cx="48" cy="34" r="2.6"/></g></svg>`;
   const ICON={pins:`url("data:image/svg+xml,${encodeURIComponent(PINS_SVG)}") center/cover`,noise:'repeating-radial-gradient(circle at 50% 50%,#1c0a45 0 4px,#a07af5 4px 8px)',logo:`url(${LOGO_SRC}) center/84% auto no-repeat,#0b0b0b`,reja:'url(/displacement/examples/reja-style-00109.webp) center/cover'};
   list.forEach((p,i)=>{ const b=document.createElement('button'); b.className='pdot'; b.setAttribute('role','radio'); b.setAttribute('aria-checked',String(p.id===PS.activeId)); b.setAttribute('aria-pressed',String(p.id===PS.activeId)); b.title=p.name;
     const ic=p.icon&&ICON[p.icon]?`<i class="pic" style="background:${ICON[p.icon].replace(/"/g,'&quot;')}"></i>`:p.thumb?`<i class="pic" style="background:url(${p.thumb}) center/cover"></i>`:`<i class="pic pfake">${esc(p.name.slice(0,2))}</i>`;
@@ -4361,15 +4335,13 @@ nzSync('none');
     ['#focusBtn','focus','clears the room so only the image remains. f.'],
     ['.grp[data-grp="save"]','export','choose the size, the name and the shape of what you keep: one view, or the whole set in a zip.'],
     ['.grp[data-grp="rec"]','record','catch the motion, the ripples and waves, and keep it as a video.'],
-    ['.grp[data-grp="presets"]','presets','four places to begin. noise: a purple moiré with the logo carved in. twins: the logo moving itself. points: a quantum lattice of pins you place by hand, no second image. comfyui: an image moved by the workflow that made it. tap a circle; yours join them.'],
+    ['.grp[data-grp="presets"]','presets','four places to begin. noise: a purple moiré with the logo carved in. twins: the logo moving itself. points: barbed wire, pinned by hand, no second image. comfyui: an image moved by the workflow that made it. tap a circle; yours join them.'],
     ['.grp[data-grp="noise"]','noise','a pattern that never stops moving: stone, ridges, cells, rings, sigil, moiré, static. color it, then let it be the base, the push, or both. bake it to keep one still.'],
-    ['.grp[data-grp="sources"]','maps','everything you brought in. say who is the base, who pushes, and who holds the workflow.'],
-    ['.grp[data-grp="regions"]','regions','how the territory around each shape is measured. euclidean, manhattan, or chebyshev.'],
-    ['.pinedit','points','click the picture to drop a pin, drag to move it, shift-click two pins to join them, right-click to remove one. mirror x or y and everything you do is doubled, so sharp shapes come easy.'],
-    ['.pinchk','points','tick it to show your pins on the result and place new ones. untick to hide the markers; the pins keep pushing until you turn off use points.'],
+    ['.grp[data-grp="wfsrc"]','workflow','the comfyui workflow saved inside an image, read as shapes. tick it to let nodes and links push; the weights say how hard each part pushes.'],
+    ['.grp[data-grp="quad"]','quadtree','the image split into cells where it is busy, and flooded from the splits. big images, fine detail.'],
+    ['.grp[data-grp="map"]','map image','any image in the displace tile, read as shapes, heights, gray or direction. fit, soften and threshold shape how it is heard.'],
     ['.grp[data-grp="points"]','points','your own pins. each is a small dent in the picture; join them with lines, or leave them alone. mirror them across x, y or both to draw sharp shapes, or bend the lines into curves.'],
-    ['.grp[data-grp="disp"]','displacement','what moves the pixels, and how: ripple, swell, shear. how far, how hard, how soft.'],
-    ['.grp[data-grp="map"]','custom map','how the pushing image is heard: as shapes, as heights, as gray, as direction.'],
+    ['.grp[data-grp="disp"]','displacement','how everything above pushes the pixels: swell, shear or ripple. how far, how hard, how soft, and how distance is measured.'],
     ['.grp[data-grp="relief"]','relief','carves the shapes into the surface, or lifts them out. choose where the light comes from.'],
     ['.grp[data-grp="overlay"]','overlay','the diagram itself, laid over the image like a thin sheet. its color, its glow.'],
     ['.grp[data-grp="workflow"]','workflow graph','for comfyui images only. how the graph is drawn: its paths, its spacing, its nodes.'],
@@ -4393,7 +4365,7 @@ nzSync('none');
    adding, moving, linking or deleting acts on the mirrored partners too. */
 const PIN_T=[(x,y)=>[x,y],(x,y)=>[1-x,y],(x,y)=>[x,1-y],(x,y)=>[1-x,1-y]];
 const PIN_SYM={off:[0],x:[0,1],y:[0,2],xy:[0,1,2,3]};
-function pinsCopy(src){ const P=src||S.pins; return {pts:(P&&P.pts||[]).map(p=>[+p[0],+p[1]]),links:(P&&P.links||[]).map(l=>[l[0]|0,l[1]|0])}; }
+function pinsCopy(src){ const P=src||S.pins; return {pts:(P&&P.pts||[]).map(p=>[+p[0],+p[1]]),links:(P&&P.links||[]).map(l=>l.length>2?[l[0]|0,l[1]|0,+l[2]]:[l[0]|0,l[1]|0])}; }
 const pinEditEl=document.createElement('div'); pinEditEl.className='pinedit'; pinEditEl.id='pinEdit';
 pinEditEl.innerHTML='<canvas id="pinCv"></canvas>'+
   '<div class="pinbar" role="toolbar" aria-label="Point tools"><span class="pbl">mirror</span><button data-sym="x" aria-pressed="false" title="Mirror left and right">x</button><button data-sym="y" aria-pressed="false" title="Mirror top and bottom">y</button>'+
@@ -4421,8 +4393,8 @@ function pinDraw(){
   pinCx.setLineDash([]); pinCx.lineCap='round';
   const P=S.pins;
   for(const [w,col] of [[4*k,'rgba(0,0,0,.6)'],[1.6*k,'#f2f2f2']]){ pinCx.lineWidth=w; pinCx.strokeStyle=col;
-    for(const [a,b] of P.links){ const A=P.pts[a],B=P.pts[b]; if(!A||!B) continue; pinCx.beginPath(); pinCx.moveTo(A[0]*W,A[1]*H);
-      if(O.pinBend){ const c=pinCP(A,B,W,H,O.pinBend); pinCx.quadraticCurveTo(c[0],c[1],B[0]*W,B[1]*H); } else pinCx.lineTo(B[0]*W,B[1]*H); pinCx.stroke(); } }
+    for(const [a,b,m] of P.links){ const A=P.pts[a],B=P.pts[b]; if(!A||!B) continue; pinCx.beginPath(); pinCx.moveTo(A[0]*W,A[1]*H); const bend=O.pinBend*(m??1);
+      if(bend){ const c=pinCP(A,B,W,H,bend); pinCx.quadraticCurveTo(c[0],c[1],B[0]*W,B[1]*H); } else pinCx.lineTo(B[0]*W,B[1]*H); pinCx.stroke(); } }
   P.pts.forEach(([x,y],i)=>{ const sel=i===S.pinSel, r=(sel?6:4.5)*k;
     pinCx.beginPath(); pinCx.arc(x*W,y*H,r+1.8*k,0,6.2832); pinCx.fillStyle='rgba(0,0,0,.65)'; pinCx.fill();
     pinCx.beginPath(); pinCx.arc(x*W,y*H,r,0,6.2832); pinCx.fillStyle=sel?acc:'#f2f2f2'; pinCx.fill();
@@ -4455,7 +4427,7 @@ function pinAdd(x,y){
 function pinDelete(i){
   if(i<0||i>=S.pins.pts.length) return; pinSnap();
   const idxs=pinGroup(i).map(g=>g.idx).sort((a,b)=>b-a);
-  for(const d of idxs){ S.pins.pts.splice(d,1); S.pins.links=S.pins.links.filter(l=>l[0]!==d&&l[1]!==d).map(l=>[l[0]>d?l[0]-1:l[0],l[1]>d?l[1]-1:l[1]]); }
+  for(const d of idxs){ S.pins.pts.splice(d,1); S.pins.links=S.pins.links.filter(l=>l[0]!==d&&l[1]!==d).map(l=>[l[0]>d?l[0]-1:l[0],l[1]>d?l[1]-1:l[1],...l.slice(2)]); }
   S.pinSel=-1; pinsChanged();
 }
 function pinToggleLink(a,b){
@@ -4489,27 +4461,22 @@ document.addEventListener('keydown',e=>{
 },true);
 function setPinEdit(on){
   S.pinEdit=on; pinEditEl.classList.toggle('on',on); document.body.classList.toggle('pin-editing',on); $('#pinChk').checked=on;
-  $('#pinEditBtn').setAttribute('aria-pressed',String(on)); $('#pinEditBtn').textContent=on?'Done editing':'Edit points';
   if(on){ pinSize(); S.pinSel=-1; } 
 }
 function setPinSym(v){
   S.pinSym=v; const x=v==='x'||v==='xy', y=v==='y'||v==='xy';
-  $$('#pinSym button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));
   $$('.pinbar [data-sym]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sym==='x'?x:y)));
   pinDraw();
 }
-function setPinChain(on){ S.pinChain=on; $('#pinChain').checked=on; $('#pbJoin').setAttribute('aria-pressed',String(on)); }
-$('#pinEditBtn').addEventListener('click',()=>setPinEdit(!S.pinEdit));
+function setPinChain(on){ S.pinChain=on; $('#pbJoin').setAttribute('aria-pressed',String(on)); }
 $('#pinChk').addEventListener('change',e=>setPinEdit(e.target.checked));
 $('#pinDone').addEventListener('click',()=>setPinEdit(false));
-$('#pinUndo').addEventListener('click',pinUndo); $('#pbUndo').addEventListener('click',pinUndo);
+$('#pbUndo').addEventListener('click',pinUndo);
 const pinClear=()=>{ if(!S.pins.pts.length) return; pinSnap(); S.pins={pts:[],links:[]}; S.pinSel=-1; pinsChanged(); };
-$('#pinClear').addEventListener('click',pinClear); $('#pbClear').addEventListener('click',pinClear);
-$$('#pinSym button').forEach(b=>b.addEventListener('click',()=>setPinSym(b.dataset.v)));
+$('#pbClear').addEventListener('click',pinClear);
 $$('.pinbar [data-sym]').forEach(b=>b.addEventListener('click',()=>{ const x=S.pinSym==='x'||S.pinSym==='xy', y=S.pinSym==='y'||S.pinSym==='xy', t=b.dataset.sym;
   const nx=t==='x'?!x:x, ny=t==='y'?!y:y; setPinSym(nx&&ny?'xy':nx?'x':ny?'y':'off'); }));
 setPinSym('off');
-$('#pinChain').addEventListener('change',e=>setPinChain(e.target.checked));
 $('#pbJoin').addEventListener('click',()=>setPinChain(!S.pinChain));
 $('#pbCurve').addEventListener('click',()=>{ O.pinBend=O.pinBend?0:0.4; syncControls(); schedule(3); pinDraw(); });
 new ResizeObserver(()=>{ if(S.pinEdit) pinSize(); }).observe($('#stage'));
