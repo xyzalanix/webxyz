@@ -2306,13 +2306,25 @@ function pinCP(A,B,W,H,bend){
   let nx=-dy/len, ny=dx/len; if(nx*(mx-W/2)+ny*(my-H/2)<0){ nx=-nx; ny=-ny; }
   return [mx+nx*bend*len*0.5, my+ny*bend*len*0.5];
 }
+/* one link as a path in pixels: a cubic when an end has a handle (the pen), otherwise the bowed quadratic or a straight line */
+function pinGeom(P,l,W,H,bend){
+  const A=P.pts[l[0]],B=P.pts[l[1]]; if(!A||!B) return null;
+  const ax=A[0]*W,ay=A[1]*H,bx=B[0]*W,by=B[1]*H, g={a:[ax,ay],b:[bx,by]}, m=l[2]??1;
+  const hA=(A[2]||A[3])?[A[2]*W,A[3]*H]:null, hB=(B[2]||B[3])?[B[2]*W,B[3]*H]:null;
+  if((hA||hB)&&m!==0){
+    const dx=bx-ax, dy=by-ay;
+    g.c1=hA?[ax+(hA[0]*dx+hA[1]*dy>=0?1:-1)*hA[0], ay+(hA[0]*dx+hA[1]*dy>=0?1:-1)*hA[1]]:[ax,ay];     // each handle leans toward the other end
+    g.c2=hB?[bx+(-hB[0]*dx-hB[1]*dy>=0?1:-1)*hB[0], by+(-hB[0]*dx-hB[1]*dy>=0?1:-1)*hB[1]]:[bx,by];
+  } else if(bend*m){ g.q=pinCP(A,B,W,H,bend*m); }
+  return g;
+}
+function pinTrace(c,g){ c.moveTo(g.a[0],g.a[1]); if(g.c1) c.bezierCurveTo(g.c1[0],g.c1[1],g.c2[0],g.c2[1],g.b[0],g.b[1]); else if(g.q) c.quadraticCurveTo(g.q[0],g.q[1],g.b[0],g.b[1]); else c.lineTo(g.b[0],g.b[1]); }
 /* hand-placed points: each is a small dent; links between them are lines. Coded as type 200 of the map kind, so they get their own strength */
 function addPinSeeds(){
   const P=S.pins; if(!O.usePins||!P||!P.pts.length) return 0;
   const W=S.W,H=S.H,minS=Math.min(W,H), ctx=seedCtx, r=Math.max(1.5,O.pinSize/100*minS/2), lw=Math.max(1.2,O.pinLine/100*minS);
   ctx.save(); ctx.fillStyle=ctx.strokeStyle='rgb(240,200,192)'; ctx.lineCap='round'; ctx.lineWidth=lw;
-  for(const [a,b,m] of P.links){ const A=P.pts[a],B=P.pts[b]; if(!A||!B) continue; ctx.beginPath(); ctx.moveTo(A[0]*W,A[1]*H); const bend=O.pinBend*(m??1);
-    if(bend){ const c=pinCP(A,B,W,H,bend); ctx.quadraticCurveTo(c[0],c[1],B[0]*W,B[1]*H); } else ctx.lineTo(B[0]*W,B[1]*H); ctx.stroke(); }
+  for(const l of P.links){ const g=pinGeom(P,l,W,H,O.pinBend); if(!g) continue; ctx.beginPath(); pinTrace(ctx,g); ctx.stroke(); }
   for(const [x,y] of P.pts){ ctx.beginPath(); ctx.arc(x*W,y*H,r,0,6.2832); ctx.fill(); }
   ctx.restore(); return P.pts.length;
 }
@@ -3173,7 +3185,7 @@ async function restoreSession(sess){
     if(!mapName){ const m=[...saved].reverse().find(L=>L&&(L.map!=null||L.mapName)); if(m){ mapRef=m.map??null; mapName=m.mapName??null; } }
   }
   for(const k of Object.keys(DEF)) if(!SAVE_KEYS.includes(k)&&k in set&&typeof set[k]===typeof DEF[k]) O[k]=set[k];
-  coerceRemoved(O); S.typeW={...(head.typeW||{})}; S.pins=pinsCopy(head.pins); S.pinSel=-1; S.pinHist=[];
+  coerceRemoved(O); S.typeW={...(head.typeW||{})}; S.pins=pinsCopy(head.pins); S.pinSel=-1; S.penStart=-1; S.pinHist=[];
   S.cur=byRef(head.base)||S.cur; S.wfSrc=byRef(head.wfSrc);
   const found=(mapName||mapRef!=null)?byRef(mapRef,mapName):null;
   S.mapItem=found; S.mapName=S.mapItem?S.mapItem.name:null; S.mapImg=S.mapItem?S.mapItem.src:null;
@@ -3935,7 +3947,7 @@ function applyLook(look,{keepMaps=false}={}){
     set={...set,...(L.opts||{})}; if(!look.mapName&&L.mapName) look={...look,mapName:L.mapName}; }
   for(const k of Object.keys(DEF)) if(!SAVE_KEYS.includes(k)&&k in set&&typeof set[k]===typeof DEF[k]) O[k]=set[k];
   coerceRemoved(O); S.typeW={...(look.typeW||{})};
-  S.pins=pinsCopy(look.pins); S.pinSel=-1; S.pinHist=[]; pinDraw(); if(typeof pinCount==='function') pinCount();
+  S.pins=pinsCopy(look.pins); S.pinSel=-1; S.penStart=-1; S.pinHist=[]; pinDraw(); if(typeof pinCount==='function') pinCount();
   // maps are content: a preset swaps one in by name, never takes one away
   const found=look.mapItem||(look.mapName?S.items.find(i=>i.name===look.mapName&&!i.loading&&!i.broken):null);
   if(keepMaps) S.mapItem=look.mapItem||S.mapItem;
@@ -4337,6 +4349,8 @@ nzSync('none');
     ['.grp[data-grp="rec"]','record','catch the motion, the ripples and waves, and keep it as a video.'],
     ['.grp[data-grp="presets"]','presets','four places to begin. noise: a purple moiré with the logo carved in. twins: the logo moving itself. points: barbed wire, pinned by hand, no second image. comfyui: an image moved by the workflow that made it. tap a circle; yours join them.'],
     ['.grp[data-grp="noise"]','noise','a pattern that never stops moving: stone, ridges, cells, rings, sigil, moiré, static. color it, then let it be the base, the push, or both. bake it to keep one still.'],
+    ['.pinedit','points','click the picture to drop a pin; click and drag to pull a curve out of it, like the pen in photoshop. drag a pin to move it, drag the little handles to reshape, alt-click or double-click a pin to make it a corner again, click the first pin to close the shape. mirror x or y and everything you do is doubled.'],
+    ['.pinchk','points','tick it to show your pins on the result and place new ones. untick to hide the markers; the pins keep pushing until you turn off use points.'],
     ['.grp[data-grp="wfsrc"]','workflow','the comfyui workflow saved inside an image, read as shapes. tick it to let nodes and links push; the weights say how hard each part pushes.'],
     ['.grp[data-grp="quad"]','quadtree','the image split into cells where it is busy, and flooded from the splits. big images, fine detail.'],
     ['.grp[data-grp="map"]','map image','any image in the displace tile, read as shapes, heights, gray or direction. fit, soften and threshold shape how it is heard.'],
@@ -4364,13 +4378,14 @@ nzSync('none');
    Points live in S.pins as 0..1 positions on the picture, so they follow the image size. Symmetry works like Blender's mirror:
    adding, moving, linking or deleting acts on the mirrored partners too. */
 const PIN_T=[(x,y)=>[x,y],(x,y)=>[1-x,y],(x,y)=>[x,1-y],(x,y)=>[1-x,1-y]];
+const PIN_V=[(x,y)=>[x,y],(x,y)=>[-x,y],(x,y)=>[x,-y],(x,y)=>[-x,-y]];   // handles are vectors: mirroring flips them, it does not move them
 const PIN_SYM={off:[0],x:[0,1],y:[0,2],xy:[0,1,2,3]};
-function pinsCopy(src){ const P=src||S.pins; return {pts:(P&&P.pts||[]).map(p=>[+p[0],+p[1]]),links:(P&&P.links||[]).map(l=>l.length>2?[l[0]|0,l[1]|0,+l[2]]:[l[0]|0,l[1]|0])}; }
+function pinsCopy(src){ const P=src||S.pins; return {pts:(P&&P.pts||[]).map(p=>p.length>2?[+p[0],+p[1],+p[2],+p[3]]:[+p[0],+p[1]]),links:(P&&P.links||[]).map(l=>l.length>2?[l[0]|0,l[1]|0,+l[2]]:[l[0]|0,l[1]|0])}; }
 const pinEditEl=document.createElement('div'); pinEditEl.className='pinedit'; pinEditEl.id='pinEdit';
 pinEditEl.innerHTML='<canvas id="pinCv"></canvas>'+
   '<div class="pinbar" role="toolbar" aria-label="Point tools"><span class="pbl">mirror</span><button data-sym="x" aria-pressed="false" title="Mirror left and right">x</button><button data-sym="y" aria-pressed="false" title="Mirror top and bottom">y</button>'+
   '<span class="pbsep"></span><button id="pbJoin" aria-pressed="true" title="Join each new point to the last one">join</button><button id="pbCurve" aria-pressed="false" title="Bend the lines into curves (more in the sidebar)">curve</button><button id="pbUndo" title="Undo (Ctrl/⌘ Z)">undo</button><button id="pbClear" title="Remove every point">clear</button><button id="pinDone" class="pbdone" aria-label="Done editing points">done</button></div>'+
-  '<span class="pinhint">click to add · drag to move · shift-click joins · right-click deletes</span>';
+  '<span class="pinhint">click: point · click and drag: curve · alt-click a point: corner · shift-click: join · right-click: delete</span>';
 $('#stage').appendChild(pinEditEl);
 const pinChk=document.createElement('label'); pinChk.className='pinchk'; pinChk.title='Show the points and edit them on the result';
 pinChk.innerHTML='<input type="checkbox" id="pinChk"><span>points</span><b id="pinCount"></b>';
@@ -4393,12 +4408,17 @@ function pinDraw(){
   pinCx.setLineDash([]); pinCx.lineCap='round';
   const P=S.pins;
   for(const [w,col] of [[4*k,'rgba(0,0,0,.6)'],[1.6*k,'#f2f2f2']]){ pinCx.lineWidth=w; pinCx.strokeStyle=col;
-    for(const [a,b,m] of P.links){ const A=P.pts[a],B=P.pts[b]; if(!A||!B) continue; pinCx.beginPath(); pinCx.moveTo(A[0]*W,A[1]*H); const bend=O.pinBend*(m??1);
-      if(bend){ const c=pinCP(A,B,W,H,bend); pinCx.quadraticCurveTo(c[0],c[1],B[0]*W,B[1]*H); } else pinCx.lineTo(B[0]*W,B[1]*H); pinCx.stroke(); } }
+    for(const l of P.links){ const g=pinGeom(P,l,W,H,O.pinBend); if(!g) continue; pinCx.beginPath(); pinTrace(pinCx,g); pinCx.stroke(); } }
   P.pts.forEach(([x,y],i)=>{ const sel=i===S.pinSel, r=(sel?6:4.5)*k;
     pinCx.beginPath(); pinCx.arc(x*W,y*H,r+1.8*k,0,6.2832); pinCx.fillStyle='rgba(0,0,0,.65)'; pinCx.fill();
     pinCx.beginPath(); pinCx.arc(x*W,y*H,r,0,6.2832); pinCx.fillStyle=sel?acc:'#f2f2f2'; pinCx.fill();
     if(sel){ pinCx.lineWidth=1.5*k; pinCx.strokeStyle=acc; pinCx.beginPath(); pinCx.arc(x*W,y*H,11*k,0,6.2832); pinCx.stroke(); } });
+  const sp=P.pts[S.pinSel];
+  if(sp&&(sp[2]||sp[3])){   // the pen's handles: drag an end to reshape the curve
+    const ex=[1,-1].map(t=>[(sp[0]+t*sp[2])*W,(sp[1]+t*sp[3])*H]);
+    pinCx.lineWidth=1.2*k; pinCx.strokeStyle=acc; pinCx.beginPath(); pinCx.moveTo(ex[0][0],ex[0][1]); pinCx.lineTo(ex[1][0],ex[1][1]); pinCx.stroke();
+    for(const q of ex){ pinCx.fillStyle='#0a0a0a'; pinCx.fillRect(q[0]-4*k,q[1]-4*k,8*k,8*k); pinCx.strokeRect(q[0]-4*k,q[1]-4*k,8*k,8*k); }
+  }
 }
 function pinSnap(){ S.pinHist.push(JSON.stringify(pinsCopy())); if(S.pinHist.length>60) S.pinHist.shift(); }
 function pinCurveBtn(){ const b=$('#pbCurve'); if(b) b.setAttribute('aria-pressed',String(!!O.pinBend)); }
@@ -4422,13 +4442,14 @@ function pinAdd(x,y){
   pinSnap(); const made=[], prev=S.pinSel>=0?S.pins.pts[S.pinSel]:null;
   for(const k of PIN_SYM[S.pinSym]){ const [px,py]=PIN_T[k](x,y); let idx=pinNear(px,py); if(idx<0){ S.pins.pts.push([px,py]); idx=S.pins.pts.length-1; } made.push({k,idx}); }
   if(S.pinChain&&prev) for(const m of made){ const [qx,qy]=PIN_T[m.k](prev[0],prev[1]), j=pinNear(qx,qy); if(j>=0&&j!==m.idx&&pinLinkHas(m.idx,j)<0) S.pins.links.push([j,m.idx]); }
+  if(!prev) S.penStart=made[0].idx;
   S.pinSel=made[0].idx; pinsChanged();
 }
 function pinDelete(i){
   if(i<0||i>=S.pins.pts.length) return; pinSnap();
   const idxs=pinGroup(i).map(g=>g.idx).sort((a,b)=>b-a);
   for(const d of idxs){ S.pins.pts.splice(d,1); S.pins.links=S.pins.links.filter(l=>l[0]!==d&&l[1]!==d).map(l=>[l[0]>d?l[0]-1:l[0],l[1]>d?l[1]-1:l[1],...l.slice(2)]); }
-  S.pinSel=-1; pinsChanged();
+  S.pinSel=-1; S.penStart=-1; pinsChanged();
 }
 function pinToggleLink(a,b){
   pinSnap(); const have=pinLinkHas(a,b)>=0, A=S.pins.pts[a], B=S.pins.pts[b];
@@ -4436,23 +4457,53 @@ function pinToggleLink(a,b){
     const at=pinLinkHas(i,j); if(have&&at>=0) S.pins.links.splice(at,1); else if(!have&&at<0) S.pins.links.push([i,j]); }
   pinsChanged();
 }
-function pinUndo(){ const h=S.pinHist.pop(); if(!h) return; S.pins=JSON.parse(h); S.pinSel=-1; pinsChanged(); }
+function pinUndo(){ const h=S.pinHist.pop(); if(!h) return; S.pins=JSON.parse(h); S.pinSel=-1; S.penStart=-1; pinsChanged(); }
 let pinDrag=null;
+function pinHandleHit(e){   // a handle end of the selected point
+  const p=S.pins.pts[S.pinSel]; if(!p||!(p[2]||p[3])) return 0;
+  const r=pinCv.getBoundingClientRect(), cx=e.clientX-r.left, cy=e.clientY-r.top;
+  for(const t of [1,-1]){ const hx=(p[0]+t*p[2])*r.width, hy=(p[1]+t*p[3])*r.height; if((hx-cx)**2+(hy-cy)**2<100) return t; }
+  return 0;
+}
+function pinSetHandle(group,h){ for(const g of group){ const q=S.pins.pts[g.idx], v=PIN_V[g.k](h[0],h[1]); S.pins.pts[g.idx]=[q[0],q[1],v[0],v[1]]; } }
 pinCv.addEventListener('pointerdown',e=>{
   if(e.button!==0) return; e.preventDefault(); const {x,y,hit}=pinHit(e);
+  const end=pinHandleHit(e);
+  if(end){ pinSnap(); pinDrag={kind:'handle',end,group:pinGroup(S.pinSel)}; try{ pinCv.setPointerCapture(e.pointerId); }catch(_){} return; }
+  if(hit>=0&&e.altKey){   // alt-click an anchor: back to a corner point (no handle), like Photoshop
+    const q=S.pins.pts[hit]; S.pinSel=hit;
+    if(q[2]||q[3]){ pinSnap(); for(const g of pinGroup(hit)) S.pins.pts[g.idx]=S.pins.pts[g.idx].slice(0,2); pinsChanged(); } else pinDraw();
+    return;
+  }
   if(hit>=0&&e.shiftKey&&S.pinSel>=0&&S.pinSel!==hit){ pinToggleLink(S.pinSel,hit); S.pinSel=hit; pinDraw(); return; }
-  if(hit>=0){ S.pinSel=hit; pinDrag={group:pinGroup(hit),moved:false}; pinCv.setPointerCapture(e.pointerId); pinDraw(); return; }
-  pinAdd(x,y);
+  if(hit>=0){
+    // clicking the first point of the path you are drawing closes it, like the pen in Photoshop (dragging it moves it instead)
+    const close=S.pinChain&&S.pinSel>=0&&S.pinSel!==hit&&hit===(S.penStart??-1)&&pinLinkHas(S.pinSel,hit)<0, from=S.pinSel;
+    S.pinSel=hit; pinDrag={kind:'move',group:pinGroup(hit),moved:false,close,from}; try{ pinCv.setPointerCapture(e.pointerId); }catch(_){} pinDraw(); return;
+  }
+  pinAdd(x,y); pinDrag={kind:'pen',origin:[x,y],group:pinGroup(S.pinSel),moved:false}; try{ pinCv.setPointerCapture(e.pointerId); }catch(_){}
 });
 pinCv.addEventListener('pointermove',e=>{
-  const {x,y,hit}=pinHit(e);
-  if(!pinDrag){ pinCv.style.cursor=hit>=0?'grab':'crosshair'; return; }
+  const {x,y,hit}=pinHit(e), r=pinCv.getBoundingClientRect();
+  if(!pinDrag){ pinCv.style.cursor=pinHandleHit(e)?'move':hit>=0?'grab':'crosshair'; return; }
+  if(pinDrag.kind==='pen'){
+    const h=[x-pinDrag.origin[0],y-pinDrag.origin[1]]; if(!pinDrag.moved&&Math.hypot(h[0]*r.width,h[1]*r.height)<4) return;
+    pinDrag.moved=true; pinSetHandle(pinDrag.group,h); pinsChanged(); return;
+  }
+  if(pinDrag.kind==='handle'){ const p=S.pins.pts[S.pinSel]; pinSetHandle(pinDrag.group,[pinDrag.end*(x-p[0]),pinDrag.end*(y-p[1])]); pinsChanged(); return; }
   if(!pinDrag.moved){ pinSnap(); pinDrag.moved=true; }
-  for(const g of pinDrag.group) S.pins.pts[g.idx]=PIN_T[g.k](x,y);
+  for(const g of pinDrag.group){ const q=PIN_T[g.k](x,y), o=S.pins.pts[g.idx]; S.pins.pts[g.idx]=o.length>2?[q[0],q[1],o[2],o[3]]:q; }
   pinsChanged();
 });
-const pinEnd=()=>{ pinDrag=null; };
-pinCv.addEventListener('pointerup',pinEnd); pinCv.addEventListener('pointercancel',pinEnd);
+const pinEnd=()=>{
+  const d=pinDrag; pinDrag=null;
+  if(d&&d.kind==='move'&&d.close&&!d.moved){ pinToggleLink(d.from,S.pinSel); S.pinSel=-1; S.penStart=-1; pinDraw(); }
+};
+pinCv.addEventListener('pointerup',pinEnd); pinCv.addEventListener('pointercancel',()=>{ pinDrag=null; });
+pinCv.addEventListener('dblclick',e=>{   // back to a corner point, like alt-clicking an anchor
+  const {hit}=pinHit(e); if(hit<0||!(S.pins.pts[hit][2]||S.pins.pts[hit][3])) return;
+  pinSnap(); for(const g of pinGroup(hit)) S.pins.pts[g.idx]=S.pins.pts[g.idx].slice(0,2); pinsChanged();
+});
 pinCv.addEventListener('contextmenu',e=>{ e.preventDefault(); const {hit}=pinHit(e); if(hit>=0) pinDelete(hit); });
 document.addEventListener('keydown',e=>{
   if(!S.pinEdit||e.target.closest('input,select,textarea')) return;
