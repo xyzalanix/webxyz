@@ -159,13 +159,6 @@ button{cursor:pointer}
 .srrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .srrow select{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:3px 6px;font-size:12px;max-width:170px;min-width:0}
 .srbtns{display:flex;gap:6px;flex-wrap:wrap}
-.layers{display:grid;gap:4px}
-.layer{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:7px;background:var(--surface)}
-.layer.active{border-color:var(--map);box-shadow:0 0 0 1px var(--map)}
-.layer.off .lsel{opacity:.45}
-.layer input{margin:0}
-.lsel{display:grid;gap:1px;text-align:left;border:0;background:none;padding:0;min-width:0}
-.ln{font-size:13px;font-weight:600}
 .ls{font:11px/1.3 var(--f-mono);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lbtns{display:flex;gap:2px}
 .lbtns button{width:22px;height:22px;background:var(--raise);border-radius:5px;font-size:12px;padding:0}
@@ -318,7 +311,7 @@ code,kbd,samp,pre,textarea{font-family:var(--f-ui)!important}
 
 /* square corners everywhere */
 .panel,.grp,.srcard,.tabs,.seg,.btn,.item,.add,.pick,.sheet,.note,.stage,.chip,.tokens button,.ithumb,.iact button,.field input,.txt,.row select,.srrow select,
-.slotthumb,.slotx,.pairarrow,.step,.pstep,.pcur,.ptile,.ptile img,.ptile .pfake,.ptmp,.layer,.lbtns button,.pman .prow img,.pman input[type=text],.toast,.hitem,.badges b{border-radius:0!important}
+.slotthumb,.slotx,.pairarrow,.step,.pstep,.pcur,.ptile,.ptile img,.ptile .pfake,.ptmp,.pman .prow img,.pman input[type=text],.toast,.hitem,.badges b{border-radius:0!important}
 
 /* panel and groups: solid separators like the site's slider tracks */
 
@@ -366,7 +359,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 .row select,.srrow select,.field input,.txt,.pman input[type=text]{background:transparent;border:1px solid var(--line);color:var(--fg)}
 option{background:#111}
 
-/* cards, slots, presets, layers */
+/* cards, slots, presets */
 .srcard{background:transparent;box-shadow:none}
 .slotthumb{background:#000;border:1px solid var(--line)}
 .slotthumb.empty{border:1px solid var(--map);background:transparent}
@@ -375,10 +368,9 @@ option{background:#111}
 .step{background:none!important;border:1px solid currentColor;color:inherit;font-style:normal;font-family:var(--f-ui)!important}
 .tag.base .step{color:var(--base)} .tag.map .step{color:var(--map)}
 .pairarrow{background:#0f0f0f;border:1px solid var(--line);color:var(--accent)}
-.pcur,.ptile,.layer{background:transparent;border:1px solid var(--line)}
+.pcur,.ptile{background:transparent;border:1px solid var(--line)}
 .ptile:hover{border-color:var(--accent)}
-.ptile[aria-pressed="true"],.layer.active{border:1px solid var(--accent);box-shadow:none}
-.layer input{accent-color:var(--accent)}
+.ptile[aria-pressed="true"]{border:1px solid var(--accent);box-shadow:none}
 .pname{text-transform:lowercase}
 .pstate.edited{color:var(--accent)}
 .ptmp{color:var(--accent)}
@@ -431,10 +423,6 @@ input[type=checkbox]:focus-visible{outline:1px solid var(--accent);outline-offse
 .pcur{border:0;border-bottom:1px solid var(--line);padding:4px 2px}
 .pstep{border:0;font-size:18px;color:var(--muted)}
 .pstep:hover:not(:disabled){color:var(--accent)}
-.layer{border-style:solid;padding:6px 8px}
-.layer.active{border:1px solid var(--accent)}
-.layer.active .ln{color:var(--accent)}
-.lbtns button{border:0;color:var(--muted)}
 .lbtns button:hover:not(:disabled){color:var(--accent)}
 
 .grp>summary::before{border-color:var(--muted);border-width:0 1px 1px 0}
@@ -511,7 +499,7 @@ input[type=checkbox]:focus-visible{outline:1px solid var(--accent);outline-offse
 .popx{transition:transform .2s,color .15s}
 /* cards inside popups lose their own separators and repeated titles */
 .grp>.gb>.srcard,.grp>.gb>.pair{border-top:0!important;padding-top:2px}
-.presetcard>.sk>.tag,.layercard>.sk>.tag{display:none}
+.presetcard>.sk>.tag{display:none}
 .grp>.gb>.sub:nth-child(2){border-top:0;padding-top:0;margin-top:0}
 
 /* noise */
@@ -600,7 +588,7 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.35);background-
 .outbar .grp>summary:hover,.outbar .grp[open]>summary{transform:translateY(-3px)}
 
 /* edges like the homepage: no box, a thin dotted line along the bottom only */
-.btn,.grp>summary,.grp>.gb,.row select,.srrow select,.ov select,.sheet select,.item,.add,.layer,.ptile,.pcur,.pick,.slotthumb,.slotx,.pairarrow,
+.btn,.grp>summary,.grp>.gb,.row select,.srrow select,.ov select,.sheet select,.item,.add,.ptile,.pcur,.pick,.slotthumb,.slotx,.pairarrow,
 .note,.introcard,.sheet,.nzprev,.field input,.txt,.pman input[type=text],.tokens button,.toast{border-style:none none dotted none!important;border-width:0 0 1px 0!important}
 .grp>summary{border-bottom-color:rgba(226,226,226,.5)}
 .grp>.gb{border-bottom-color:rgba(226,226,226,.5)}
@@ -1167,7 +1155,7 @@ body.comfy-off .panel .comfy{opacity:.25!important;pointer-events:none}
 .pstate{min-height:0;font-size:12px;color:var(--muted);padding:2px 0}
 .pstate:empty{display:none}
 
-/* source tiles: the whole picture, padded, never cropped (the image fills the button as a layer, so percent heights hold) */
+/* source tiles: the whole picture, padded, never cropped (the image fills the button, so percent heights hold) */
 .pairfix .slotthumb{position:relative}
 .pairfix .slotthumb img{position:absolute!important;inset:12px;width:calc(100% - 24px)!important;height:calc(100% - 24px)!important;object-fit:contain!important}
 .wfcap{position:absolute;left:8px;bottom:8px;z-index:3;font-size:13px;line-height:1.3;color:var(--accent);text-shadow:0 0 6px #000,0 0 3px #000;pointer-events:none;max-width:60%}
@@ -1333,7 +1321,7 @@ body.comfy-off .panel .comfy{opacity:.25!important;pointer-events:none}
               <div class="srinfo"><div class="srname" id="baseName">–</div><div class="srmeta" id="baseMeta"></div></div>
             </div>
             <div class="srcard slot mapcard" data-role="map">
-              <span class="tag map"><b class="step">2</b>Displace<span id="layerTag"></span></span>
+              <span class="tag map"><b class="step">2</b>Displace</span>
               <div class="thumbwrap"><button class="slotthumb empty" id="mapThumbBtn" data-pick="map" title="Choose a displacement map"><img id="mapThumb" alt="" hidden><span id="mapPlus"><b>+</b>map</span></button><span class="wfcap" id="wfCap" hidden>comfyui workflow · read from the image's metadata</span><button class="slotx" id="mapClear" hidden title="Remove the map image" aria-label="Remove the displacement map">×</button></div>
               <label class="slotadd" for="mapfile" title="Add images to displace with">+</label>
               <div class="srinfo"><div class="srname" id="mapName">No map image</div><div class="srmeta" id="mapMeta"></div></div>
@@ -1360,7 +1348,7 @@ body.comfy-off .panel .comfy{opacity:.25!important;pointer-events:none}
         <div class="plist" id="presetList" role="radiogroup" aria-label="Presets"></div>
         <div class="pstate" id="presetState"></div>
         <div hidden><span id="presetName"></span><span id="presetWhere"></span></div>
-        <div class="srbtns"><button class="btn sm" id="presetSave">Save as new…</button><button class="btn sm" id="presetUpdate" hidden>Update</button><button class="btn sm" id="presetUndo" hidden>Undo</button><button class="btn sm" id="presetManage">Manage…</button><button class="btn sm" id="presetReset" title="Every setting back to the tool's defaults, one layer. Keeps your images.">Reset</button></div>
+        <div class="srbtns"><button class="btn sm" id="presetSave">Save as new…</button><button class="btn sm" id="presetUpdate" hidden>Update</button><button class="btn sm" id="presetUndo" hidden>Undo</button><button class="btn sm" id="presetManage">Manage…</button><button class="btn sm" id="presetReset" title="Every setting back to the tool's defaults. Keeps your images.">Reset</button></div>
       </div>
     </div></details>
     <details class="grp" data-grp="noise"><summary><span class="gt">Noise</span><span class="gs" id="sum-noise"></span></summary><div class="gb nzbox">
@@ -1382,19 +1370,12 @@ body.comfy-off .panel .comfy{opacity:.25!important;pointer-events:none}
       <div class="row"><label for="nzSize">size</label>
         <select id="nzSize"><option value="base">match the base</option><option value="1600x900">1600 × 900</option><option value="1920x1080">1920 × 1080</option><option value="1080x1920">1080 × 1920</option><option value="1024x1024">1024 square</option><option value="2048x2048">2048 square</option></select></div>
       <div class="row nzlinkrow"><label>live in</label>
-        <div class="seg nzlink" id="nzLink" role="group" aria-label="Where the live noise goes"><button data-v="base" title="Live noise is the base texture">base</button><button data-v="map" title="Live noise displaces the selected layer">displace</button></div></div>
+        <div class="seg nzlink" id="nzLink" role="group" aria-label="Where the live noise goes"><button data-v="base" title="Live noise is the base texture">base</button><button data-v="map" title="Live noise displaces the base">displace</button></div></div>
       <div class="srbtns"><button class="btn sm" id="nzRoll" title="New seed (click the preview too)">reroll</button><button class="btn sm" id="nzBake" title="Copy the current noise into the library as a fixed image">bake to library</button></div>
-    </div></details>
-    <details class="grp" data-grp="layers"><summary><span class="gt">Layers</span><span class="gs" id="sum-layers"></span></summary><div class="gb">
-      <div class="srcard layercard">
-        <div class="sk"><span class="tag">Layers</span><span class="skm">applied bottom to top · select one to edit it</span></div>
-        <div class="layers" id="layers"></div>
-        <div class="srbtns"><button class="btn sm" id="addLayer" title="Adds a copy of the selected layer above it">Add layer</button></div>
-      </div>
     </div></details>
     <details class="grp" data-grp="sources"><summary><span class="gt">Maps</span><span class="gs" id="sum-sources"></span></summary><div class="gb">
       <div class="srcard srccard" data-role="map">
-        <div class="sk"><span class="tag map">Displacement sources<span id="layerTag2"></span></span><span class="skm">what pushes the pixels</span></div>
+        <div class="sk"><span class="tag map">Displacement sources</span><span class="skm">what pushes the pixels</span></div>
         <div class="srrow">
           <label class="check"><input type="checkbox" id="useWorkflow" data-opt="useWorkflow" data-lv="3">Workflow diagram</label>
           <select id="wfSrc" aria-label="Which image the workflow comes from"></select>
@@ -1442,6 +1423,12 @@ body.comfy-off .panel .comfy{opacity:.25!important;pointer-events:none}
         </div>
       </div>
     </div></details>
+    <details class="grp" data-grp="regions"><summary><span class="gt">Regions</span><span class="gs" id="sum-regions"></span></summary><div class="gb">
+      <div class="seg" data-opt="distMetric" data-lv="3" role="group" aria-label="Distance metric">
+        <button data-value="euclidean">Euclidean</button><button data-value="manhattan">Manhattan</button><button data-value="chebyshev">Chebyshev</button>
+      </div>
+      <p class="hint">How the territory around each shape is measured. It redraws the same flood with a different distance: the regions, the distance map, the relief and the edges all follow.</p>
+    </div></details>
     </section>
 
  
@@ -1488,8 +1475,6 @@ body.comfy-off .panel .comfy{opacity:.25!important;pointer-events:none}
         <input type="range" id="rBoil" data-opt="rBoil" data-lv="4" min="0" max="3" step="1"></div>
       <div class="row" data-modes="ripple"><label for="rChroma">Chromatic</label><output data-for="rChroma"></output>
         <input type="range" id="rChroma" data-opt="rChroma" data-lv="4" min="0" max="1" step="0.01"></div>
-      <div class="row" data-multi><label for="layerMix">Layer opacity</label><output data-for="layerMix"></output>
-        <input type="range" id="layerMix" data-opt="layerMix" data-lv="4" min="0" max="1" step="0.01"></div>
       <div class="sub">Weights</div>
       <div class="row"><label for="nodeWt">Node weight</label><output data-for="nodeWt"></output>
         <input type="range" id="nodeWt" data-opt="nodeWt" data-lv="4" min="-2" max="2" step="0.05"></div>
@@ -1537,7 +1522,6 @@ body.comfy-off .panel .comfy{opacity:.25!important;pointer-events:none}
       <summary><span class="gt">Relief</span><span class="gs" id="sum-relief"></span></summary>
       <div class="gb">
       <p class="hint">Lights the result as if the diagram were cut into the surface. The bevel is measured from the jump-flood distance, so every stroke gets a sloped wall.</p>
-      <label class="check" data-multi><input type="checkbox" id="layerRelief" data-opt="layerRelief" data-lv="4">Relief on the selected layer</label>
       <div class="seg" data-opt="reliefMode" data-lv="4" role="group" aria-label="Relief">
         <button data-value="off">Off</button><button data-value="engrave">Engraved</button><button data-value="raise">Raised</button>
       </div>
@@ -1785,17 +1769,13 @@ const DEF = {
   nodeWt:1, edgeWt:1.4, labelWt:0.75, depthFade:0.1, invert:false, procSize:'1536',
   overlay:0.35, overlayColor:'original', palette:'spectral', cStart:'#2d0b59', cEnd:'#fde68a', cSolid:'#ffffff',
   cNode:'#ffffff', cEdge:'#7fd1ff', cLabel:'#ffb35c', blend:'normal', ovThick:0, glow:0, glowAmt:0.6,
-  useWorkflow:true, layerMix:1, layerRelief:true,
+  useWorkflow:true,
   useQuad:false, quadSrc:'base', quadDetail:0.55, quadDepth:7, quadDraw:'lines', quadLineW:0.3, quadTaper:0.6, quadDot:0.35, quadAmt:1, quadCalm:1, quadLib:'mosaic',
   mapMode:'seeds', mapCombine:'add', mapFit:'cover', mapAmt:1, mapSoft:0.4, mapAngle:45, mapThresh:0.5, mapFeather:0, mapSeedSoft:0, mapInvert:false, mapRelief:true,
+  distMetric:'euclidean',
   fname:'{name}_{view}_{date}_{time}', project:'tablet', fmt:'png', quality:0.92, saveOverlay:true, saveSession:'used',
   recFmt:'mov', recQ:'max', recDur:6, recFps:'30', anTime:true, anLight:true, anStrength:false, anOverlay:false, anLoop:true
 };
-/* settings each displacement layer keeps for itself; everything else (diagram, relief look, overlay, output) is shared */
-const LAYER_KEYS=['useWorkflow','mode','strength','reach','softness','wavelength','waveWidth','speed','nodeWt','edgeWt','labelWt','labelReach','depthFade','invert',
-  'rStyle','rDir','rEmit','rCycle','rSpread','rWidth','rSteps','rGloss','rChirp','rNoise','rNoiseScale','rBoil','rChroma',
-  'mapMode','mapCombine','mapFit','mapAmt','mapSoft','mapAngle','mapThresh','mapFeather','mapSeedSoft','mapInvert','mapRelief','layerMix','layerRelief',
-  'useQuad','quadSrc','quadDetail','quadDepth','quadDraw','quadLineW','quadTaper','quadDot','quadAmt','quadCalm'];
 const SAVE_KEYS=['fname','project','fmt','quality','saveOverlay','saveSession','recFmt','recQ','recDur','recFps','anTime','anLight','anStrength','anOverlay','anLoop'];   // remembered per browser, not part of the look
 const hex2rgb=h=>{ const m=/^#?([0-9a-f]{6})$/i.exec(h||''); const v=m?parseInt(m[1],16):0xffffff; return [(v>>16&255)/255,(v>>8&255)/255,(v&255)/255]; };
 const PALETTES={
@@ -1857,7 +1837,7 @@ const FMT = {
   nodeWt:v=>(+v).toFixed(2), edgeWt:v=>(+v).toFixed(2), labelWt:v=>(+v).toFixed(2), depthFade:v=>(v>0?'+':'')+(+v).toFixed(2),
   nodeH:v=>v, dash:v=>v>0?v+'%':'solid', taper:v=>(v>0?'+':'')+(+v).toFixed(2), textSize:v=>Math.round(v*100)+'% of node',
   tracking:v=>(+v).toFixed(2)+' em', overlay:v=>Math.round(v*100)+'%',
-  recDur:v=>(+v).toFixed(1)+' s', layerMix:v=>Math.round(v*100)+'%',
+  recDur:v=>(+v).toFixed(1)+' s',
   rWidth:v=>Math.round(v*100)+'%', rSteps:v=>v+' bands', rGloss:v=>v>0?(+v).toFixed(2):'off', rCycle:v=>(rippleCycle()/(O.speed||1)).toFixed(1)+' s',
   rSpread:v=>Math.round(v*100)+'% of cycle', rChirp:v=>v==0?'even':(v>0?'tight near lines ':'tight far out ')+Math.abs(v).toFixed(2),
   rNoise:v=>v>0?(+v).toFixed(2):'off', rNoiseScale:v=>v+'%', rBoil:v=>v==0?'still':v+'×', rChroma:v=>v>0?(+v).toFixed(2):'off',
@@ -2409,21 +2389,27 @@ void main(){ ivec2 p=ivec2(gl_FragCoord.xy); vec4 s=texelFetch(uSeed,p,0);
   if(s.a>0.5&&((uMask>>kd)&1)==1){ vec3 b=floor(s.rgb*255.+0.5); o=vec4(vec2(p), b.r*65536.+b.g*256.+b.b, 1.); }
   else o=vec4(-1.,-1.,0.,0.); }`;
 const FS_JFA=`#version 300 es
-precision highp float; uniform sampler2D uPrev; uniform int uStep; uniform ivec2 uSize; out vec4 o;
+precision highp float; uniform sampler2D uPrev; uniform int uStep; uniform ivec2 uSize; uniform int uMetric; out vec4 o;
+float costOf(vec4 c, vec2 fp){
+  vec2 d=c.xy-fp;
+  if(uMetric==1) return abs(d.x)+abs(d.y);                                    // manhattan
+  if(uMetric==2) return max(abs(d.x),abs(d.y));                               // chebyshev
+  return length(d);
+}
 void main(){ ivec2 p=ivec2(gl_FragCoord.xy); vec2 fp=vec2(p);
-  vec4 best=texelFetch(uPrev,p,0); float bd=best.x<0.?1e20:dot(best.xy-fp,best.xy-fp);
+  vec4 best=texelFetch(uPrev,p,0); float bd=best.x<0.?1e20:costOf(best,fp);
   for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){
     if(i==0&&j==0) continue;
     ivec2 q=p+ivec2(i,j)*uStep;
     if(q.x<0||q.y<0||q.x>=uSize.x||q.y>=uSize.y) continue;
     vec4 c=texelFetch(uPrev,q,0); if(c.x<0.) continue;
-    vec2 d=c.xy-fp; float dd=dot(d,d); if(dd<bd){bd=dd;best=c;}
+    float dd=costOf(c,fp); if(dd<bd){bd=dd;best=c;}
   }
   o=best; }`;
 const FS_FINAL=`#version 300 es
 precision highp float;
 uniform sampler2D uImg, uJfa, uSeed;
-uniform vec2 uSize; uniform int uView, uMode; uniform bool uHas;
+uniform vec2 uSize; uniform int uView, uMode; uniform bool uHas; uniform int uMetric;
 uniform float uStrength, uReach, uLabelReach, uSoft, uNodeW, uEdgeW, uLabelW, uDepthFade, uWave, uWaveW, uTime, uPol, uOverlay;
 uniform int uOvMode, uBlend;
 uniform float uTypeW[16];
@@ -2497,8 +2483,9 @@ void main(){
   vec4 s=texelFetch(uSeed,ivec2(p),0);
   vec4 j=texelFetch(uJfa,ivec2(p),0);
   bool valid=j.x>=0.;
-  vec2 d=j.xy-p; float dist=valid?length(d):1e6;
-  vec2 dir=dist>0.001?d/dist:vec2(0.);
+  vec2 d=j.xy-p;
+  float dist=valid?(uMetric==1?abs(d.x)+abs(d.y):(uMetric==2?max(abs(d.x),abs(d.y)):length(d))):1e6;
+  vec2 dir=length(d)>0.001?d/length(d):vec2(0.);
   float pk=j.z; float ordr=floor(pk/65536.); float rest=pk-ordr*65536.;
   float ty=floor(rest/256.); float kb=rest-ty*256.; float kind=floor(kb/64.); float el=kb-kind*64.;
   float on=ordr/255.;
@@ -2592,7 +2579,7 @@ void main(){
       if(uRaise<0.) c*=1.-uGroove*uRelief*hgt*0.6;      // floor of the cut sits in shadow
     }
   }
-  if(uView==0&&uMix<1.) c=mix(src.rgb,c,uMix);                                    // layer opacity: blend with what came in
+  if(uView==0&&uMix<1.) c=mix(src.rgb,c,uMix);                                    // blend with what came in
   // diagram overlay: coloured from the ids the jump flood carried (at a seed pixel that is its own id)
   if(uOverlay>0.&&valid){
     vec3 elc = kind<0.5 ? uCNode : kind<1.5 ? uCEdge : uCLabel;
@@ -2648,6 +2635,7 @@ function jfaPass(mask,ka,kb){
   let src=ka, dst=kb;
   const steps=[]; for(let st=2**Math.ceil(Math.log2(Math.max(W,H)))/2; st>=1; st/=2) steps.push(st); steps.push(1);
   gl.useProgram(P.jfa); gl.uniform2i(u(P.jfa,'uSize'),W,H); gl.uniform1i(u(P.jfa,'uPrev'),0);
+  gl.uniform1i(u(P.jfa,'uMetric'),METRIC_ID[O.distMetric]??0);
   for(const st of steps){
     gl.bindFramebuffer(gl.FRAMEBUFFER,fbo[dst]); gl.bindTexture(gl.TEXTURE_2D,tex[src]); gl.uniform1i(u(P.jfa,'uStep'),st); quad();
     [src,dst]=[dst,src];
@@ -2665,102 +2653,22 @@ function runJFA(){
   S.jfa=jfaPass(15,'a','b'); S.seedGen=(S.seedGen||0)+1;
 }
 const MODES={swell:0,shear:1,ripple:2,flow:3};
-/* ---------- displacement layers ----------
-   S.layers[i] = {name, on, opts (LAYER_KEYS), mapItem, tex/fbo (its own seed, map and jump-flood targets), st (field state)}.
-   The selected layer lives in O, S.mapItem and the shared tex/fbo slots; the others keep their own copies. */
-const LAYER_TEX=['seed','map','a','b','c','d','e'], LAYER_ST=['jfa','jfaA','jfaB','extraKey','seedGen','mapSeeds','quadSeeds','quadInfo'];
-function pickKeys(o,keys){ const r={}; keys.forEach(k=>r[k]=o[k]); return r; }
-function initLayers(){
-  S.layers=[{name:'Layer 1',on:true,opts:pickKeys(O,LAYER_KEYS),mapItem:S.mapItem||null,tex:{},fbo:{},st:{}}]; S.active=0; captureActive();
-}
+const METRIC_ID={euclidean:0,manhattan:1,chebyshev:2};
 function coerceRemoved(o){ if(o.mode==='flow') o.mode='ripple'; o.rStyle='sine'; if(OLD_FONTS[o.font]) o.font=OLD_FONTS[o.font]; return o; }
-function captureActive(){
-  const L=S.layers&&S.layers[S.active]; if(!L) return;
-  L.opts=pickKeys(O,LAYER_KEYS); L.mapItem=S.mapItem||null;
-  LAYER_TEX.forEach(k=>{ L.tex[k]=tex[k]; L.fbo[k]=fbo[k]; }); LAYER_ST.forEach(k=>L.st[k]=S[k]);
-}
-function applyLayer(L){
-  Object.assign(O,L.opts); S.mapItem=L.mapItem; S.mapImg=L.mapItem?L.mapItem.src:null; S.mapName=L.mapItem?L.mapItem.name:null;
-  LAYER_TEX.forEach(k=>{ tex[k]=L.tex[k]; fbo[k]=L.fbo[k]; }); LAYER_ST.forEach(k=>S[k]=L.st[k]);
-}
-function ensureLayerTextures(L){
-  if(!L.tex.seed){ L.tex.seed=mkTex(gl.NEAREST,gl.CLAMP_TO_EDGE); L.tex.map=mkTex(gl.LINEAR,gl.CLAMP_TO_EDGE); }
-}
-/* every layer's seeds and jump flood; the selected layer is restored afterwards */
+/* seeds, jump flood: one pass, settings in O */
 function computeFields(){
-  if(!S.layers){ prepMap(); drawSeeds(); if(glOK){ upload(tex.map,mapCv); upload(tex.seed,seedCv); runJFA(); } return; }
-  captureActive(); const act=S.layers[S.active];
-  for(const L of S.layers){
-    if(glOK) ensureLayerTextures(L);
-    applyLayer(L);
-    if(glOK){ ensureTarget('a'); ensureTarget('b'); }
-    prepMap(); drawSeeds();
-    if(glOK){ upload(tex.map,mapCv); upload(tex.seed,seedCv); runJFA(); }
-    captureLayer(L);
-  }
-  applyLayer(act);
+  prepMap(); drawSeeds();
+  if(glOK){ upload(tex.map,mapCv); upload(tex.seed,seedCv); runJFA(); }
 }
-function captureLayer(L){ L.opts=pickKeys(O,LAYER_KEYS); LAYER_TEX.forEach(k=>{ L.tex[k]=tex[k]; L.fbo[k]=fbo[k]; }); LAYER_ST.forEach(k=>L.st[k]=S[k]); }
-/* intermediate images between layers: half-float, filtered and mirrored at the edges like the base image */
-function ensureChain(k){
-  if(!tex[k]){ tex[k]=mkTex(gl.LINEAR,gl.MIRRORED_REPEAT); fbo[k]=gl.createFramebuffer(); }
-  if(tex[k].__w!==S.W||tex[k].__h!==S.H){
-    gl.bindTexture(gl.TEXTURE_2D,tex[k]); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,S.W,S.H,0,gl.RGBA,gl.HALF_FLOAT,null);
-    gl.bindFramebuffer(gl.FRAMEBUFFER,fbo[k]); gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex[k],0);
-    gl.bindFramebuffer(gl.FRAMEBUFFER,null); tex[k].__w=S.W; tex[k].__h=S.H;
-  }
-}
-function selectLayer(i){
-  if(!S.layers[i]||i===S.active) return;
-  captureActive(); S.active=i; applyLayer(S.layers[i]);
-  syncControls(); renderLibrary(); renderLayers(); S.dirty=true;
-}
-function addLayer(){
-  if(S.layers.length>=6){ toast('Six layers is the limit'); return; }
-  captureActive(); const src=S.layers[S.active];
-  const L={name:'Layer '+(Math.max(...S.layers.map(l=>+l.name.replace(/\D/g,'')||0))+1),on:true,
-    opts:{...src.opts,layerRelief:false,layerMix:1},mapItem:src.mapItem,tex:{},fbo:{},st:{}};
-  if(glOK){ ensureLayerTextures(L); }
-  S.layers.splice(S.active+1,0,L); S.active=S.active+1; applyLayer(L);
-  syncControls(); renderLibrary(); renderLayers(); update(3);
-}
-function removeLayer(i){
-  if(S.layers.length<2) return;
-  captureActive(); S.layers.splice(i,1);
-  S.active=Math.min(S.active>i?S.active-1:S.active,S.layers.length-1); if(S.active===i&&i>=S.layers.length) S.active=S.layers.length-1;
-  applyLayer(S.layers[S.active]); syncControls(); renderLibrary(); renderLayers(); S.dirty=true;
-}
-function moveLayer(i,d){
-  const j=i+d; if(j<0||j>=S.layers.length) return;
-  captureActive(); const L=S.layers.splice(i,1)[0]; S.layers.splice(j,0,L);
-  if(S.active===i) S.active=j; else if(S.active===j) S.active=i;
-  renderLayers(); S.dirty=true;
-}
-const anyAnimated=()=>(S.layers||[{opts:O,on:true}]).some(L=>L.on&&(L.opts.mode==='ripple'||L.opts.mode==='flow'));
+function anyAnimated(){ return O.mode==='ripple'||O.mode==='flow'; }
 /* the sequenced cycle snaps to whole ripple periods (π/2 of shader time), so recordings loop */
 function rippleCycle(){ const T=Math.PI/2; return Math.max(T,Math.round(O.rCycle/T)*T); }
 function render(over){
   if(!glOK||!S.cur) return;
-  over=over||{};
-  captureActive();
-  const view=over.view??S.view;
-  if(view!==0||S.layers.length<2){ drawPass(over,null,tex.img,O.layerRelief!==false,true); S.dirty=false; return; }   // one layer: the original single pass
-  // several layers: each displaces the result of the ones below it
-  const act=S.layers[S.active], vis=S.layers.filter(L=>L.on);
-  const sk=over.strength!=null&&act.opts.strength>0?over.strength/act.opts.strength:1, t0=over.time??S.time, sp0=act.opts.speed||1;
-  let ovIdx=vis.findIndex(L=>L.opts.useWorkflow&&S.layout); if(ovIdx<0) ovIdx=vis.length-1;
-  if(!vis.length){ drawPass({...over,view:1},null,tex.img,false,false); S.dirty=false; return; }
-  ensureChain('ch0'); ensureChain('ch1');
-  let input=tex.img;
-  vis.forEach((L,i)=>{
-    applyLayer(L);
-    const last=i===vis.length-1, k='ch'+(i%2);
-    drawPass({...over,strength:L.opts.strength*sk,time:t0*((L.opts.speed||0)/sp0),overlay:i===ovIdx?(over.overlay??O.overlay):0},last?null:fbo[k],input,L.opts.layerRelief,true);
-    input=tex[k];
-  });
-  applyLayer(act); S.dirty=false;
+  drawPass(over||{},null,tex.img,true,true);
+  S.dirty=false;
 }
-function drawPass(over,target,input,reliefOn,mixOn){
+function drawPass(over,target,input){
   const W=S.W,H=S.H,minS=Math.min(W,H), view=over.view??S.view;
   const interf=O.mode==='ripple'&&O.rEmit==='interfere';
   if(interf){ const [mA,mB]=interferenceMasks(); if(S.extraKey!==S.W+'x'+S.H+':'+mA+'/'+mB+':'+S.seedGen) runInterferenceJFA(); }   // before any binding below
@@ -2781,6 +2689,7 @@ function drawPass(over,target,input,reliefOn,mixOn){
   gl.uniform1f(u(f,'uRChroma'),O.rChroma); gl.uniform1f(u(f,'uRWidth'),O.rWidth); gl.uniform1f(u(f,'uRSteps'),Math.max(2,Math.round(O.rSteps)));
   gl.uniform1f(u(f,'uRGloss'),O.rGloss); gl.uniform1f(u(f,'uRCycle'),rippleCycle()); gl.uniform1f(u(f,'uRSpread'),O.rSpread);
   gl.uniform2f(u(f,'uSize'),W,H); gl.uniform1i(u(f,'uView'),view); gl.uniform1i(u(f,'uMode'),MODES[O.mode]);
+  gl.uniform1i(u(f,'uMetric'),METRIC_ID[O.distMetric]??0);
   gl.uniform1i(u(f,'uHas'),(S.layout&&S.geom)||S.mapImg||(O.useQuad&&S.quadSeeds>0)?1:0);
   const mm=S.mapImg?{height:1,mono:2,vector:3,seeds:4}[O.mapMode]:0, ma=O.mapAngle*Math.PI/180;
   gl.uniform1i(u(f,'uMapMode'),mm); gl.uniform1i(u(f,'uMapOnly'),mm&&O.mapCombine==='replace'?1:0);
@@ -2801,7 +2710,7 @@ function drawPass(over,target,input,reliefOn,mixOn){
   gl.uniform3fv(u(f,'uCSolid'),hex2rgb(O.cSolid)); gl.uniform3fv(u(f,'uCNode'),hex2rgb(O.cNode));
   gl.uniform3fv(u(f,'uCEdge'),hex2rgb(O.cEdge)); gl.uniform3fv(u(f,'uCLabel'),hex2rgb(O.cLabel));
   const la=(over.light??O.lightAngle)*Math.PI/180;
-  gl.uniform1f(u(f,'uRelief'),(O.reliefMode==='off'||!reliefOn)?0:O.reliefAmt); gl.uniform1f(u(f,'uMix'),mixOn?Math.max(0,Math.min(1,O.layerMix??1)):1); gl.uniform1f(u(f,'uRaise'),O.reliefMode==='raise'?1:-1);
+  gl.uniform1f(u(f,'uRelief'),O.reliefMode==='off'?0:O.reliefAmt); gl.uniform1f(u(f,'uMix'),1); gl.uniform1f(u(f,'uRaise'),O.reliefMode==='raise'?1:-1);
   gl.uniform1f(u(f,'uBevel'),Math.max(1,O.bevel/100*minS)); gl.uniform1f(u(f,'uRDepth'),O.reliefDepth);
   gl.uniform1f(u(f,'uGroove'),O.groove); gl.uniform1f(u(f,'uEdgeRelief'),O.edgeRelief);
   gl.uniform2f(u(f,'uLight'),Math.cos(la),Math.sin(la));
@@ -2887,8 +2796,6 @@ function syncControls(){
   renderSaveInfo();
   $$('output[data-for]').forEach(o=>{ const k=o.dataset.for; o.textContent=(FMT[k]||String)(O[k]); });
   $$('[data-modes]').forEach(r=>r.hidden=!r.dataset.modes.split(' ').includes(O.mode));
-  $$('[data-multi]').forEach(r=>r.hidden=!(S.layers&&S.layers.length>1));
-  if(S.layers) renderLayers();
   $$('[data-rs]').forEach(r=>r.hidden=O.mode!=='ripple'||r.dataset.rs!==O.rStyle);
   $$('[data-re]').forEach(r=>r.hidden=O.mode!=='ripple'||r.dataset.re!==O.rEmit);
   $$('[data-rn]').forEach(r=>r.hidden=O.mode!=='ripple'||!(O.rNoise>0));
@@ -3014,7 +2921,7 @@ let saveCounter=1;
 try{ const sv=JSON.parse(localStorage.getItem('wdl-save')||'{}'); SAVE_KEYS.forEach(k=>{ if(k in sv&&typeof sv[k]===typeof DEF[k]) O[k]=sv[k]; }); saveCounter=+sv.counter||1; }catch(e){}
 function rememberSave(){ try{ const o={counter:saveCounter}; SAVE_KEYS.forEach(k=>o[k]=O[k]); localStorage.setItem('wdl-save',JSON.stringify(o)); }catch(e){} }
 const pad=(n,l=2)=>String(n).padStart(l,'0');
-function settingsOnly(){ const o={...O}; SAVE_KEYS.forEach(k=>delete o[k]); if(S.layers){ captureActive(); o.layers=S.layers.map(L=>({name:L.name,on:L.on,map:L.mapItem?L.mapItem.name:null,opts:{...L.opts}})); o.activeLayer=S.active; } return o; }
+function settingsOnly(){ const o={...O}; SAVE_KEYS.forEach(k=>delete o[k]); return o; }
 function resolveName(view,ext,n,when){
   const d=when||new Date(), base=(S.cur?.name||'image').replace(/\.[^.]+$/,'');
   const map={name:base, project:O.project||'project', date:`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,
@@ -3125,12 +3032,12 @@ function layoutJSON(){
    A saved PNG carries, before IEND:
      iTXt "miscgen_dsp"  the settings as readable JSON (no images)
      tEXt "workflow" / "prompt"  the ComfyUI metadata of the image the diagram came from, so ComfyUI still opens it
-     msDp  a private chunk: "MDSP", version byte, JSON length, JSON (settings, layers, roles, item list), then the image bytes.
+     msDp  a private chunk: "MDSP", version byte, JSON length, JSON (settings, roles, item list), then the image bytes.
    Uploaded images are stored as their original files (their own metadata intact); generated ones as PNG.
    Opening such a PNG here offers to restore everything. */
-const SESS_HINT={used:'Open the saved PNG here again to restore the settings, every layer and the images they use.',
-  library:'Open the saved PNG here again to restore the settings, every layer and the whole library. Larger files.',
-  settings:'Settings and layers only, no images: maps are matched by name to what is in the library when you reopen it.',
+const SESS_HINT={used:'Open the saved PNG here again to restore the settings and the images they use.',
+  library:'Open the saved PNG here again to restore the settings and the whole library. Larger files.',
+  settings:'Settings only, no images: the map is matched by name to what is in the library when you reopen it.',
   off:'Saved PNGs carry no session.'};
 const enc8=new TextEncoder();
 function pngChunk(type,data){
@@ -3147,15 +3054,13 @@ async function itemBytes(it){
   const b=await new Promise(r=>c.toBlob(r,'image/png')); return {bytes:new Uint8Array(await b.arrayBuffer()),mime:'image/png'};
 }
 async function buildSession(scope){
-  if(S.layers) captureActive();
-  const used=new Set([S.cur,S.wfSrc,...(S.layers||[]).map(L=>L.mapItem)].filter(Boolean));
+  const used=new Set([S.cur,S.wfSrc,S.mapItem].filter(Boolean));
   const list=scope==='library'?S.items.filter(i=>!i.loading&&!i.broken&&(used.has(i)||!i.sample)):S.items.filter(i=>used.has(i));
   [...used].forEach(i=>{ if(!list.includes(i)) list.push(i); });
   const id=new Map(list.map((it,k)=>[it,k]));
   const settings={...O}; SAVE_KEYS.forEach(k=>delete settings[k]);
   const head={app:'miscgen_dsp',version:1,saved:new Date().toISOString(),settings,typeW:S.typeW||{},view:S.view,
-    base:id.get(S.cur)??null, wfSrc:S.wfSrc?id.get(S.wfSrc)??null:null, activeLayer:S.active||0,
-    layers:(S.layers||[]).map(L=>({name:L.name,on:L.on,opts:{...L.opts},map:L.mapItem?id.get(L.mapItem)??null:null,mapName:L.mapItem?.name||null})),
+    base:id.get(S.cur)??null, wfSrc:S.wfSrc?id.get(S.wfSrc)??null:null, map:id.get(S.mapItem)??null, mapName:S.mapItem?.name||null,
     noise:{...NZ}, items:[]};
   const blobs=[]; let off=0;
   for(const it of list){
@@ -3173,8 +3078,7 @@ async function buildSession(scope){
 async function embedSession(png,scope){
   const src=new Uint8Array(await png.arrayBuffer());
   const {data,head}=await buildSession(scope);
-  const readable={app:'miscgen_dsp',version:1,saved:head.saved,base:S.cur?.name,settings:head.settings,
-    layers:head.layers.map(L=>({name:L.name,on:L.on,map:L.mapName,opts:L.opts}))};
+  const readable={app:'miscgen_dsp',version:1,saved:head.saved,base:S.cur?.name,settings:head.settings,map:head.mapName};
   const wf=wfItem(), parts=[src.subarray(0,src.length-12), itxtChunk('miscgen_dsp',JSON.stringify(readable))];
   if(wf?.meta?.workflow) parts.push(textChunk('workflow',asciiJSON(wf.meta.workflow)));
   if(wf?.meta?.prompt) parts.push(textChunk('prompt',asciiJSON(wf.meta.prompt)));
@@ -3198,12 +3102,12 @@ async function readSession(file){
   return null;
 }
 function offerRestore(carrier){
-  const {head}=carrier.session, n=head.items.filter(i=>i.len).length, L=head.layers.length;
+  const {head}=carrier.session, n=head.items.filter(i=>i.len).length;
   const when=new Date(head.saved);
   const wrap=document.createElement('div'); wrap.style.cssText='display:grid;gap:8px;width:100%';
   const p=document.createElement('p'); p.className='hint';
   p.textContent=`${carrier.name} was saved by miscgen_dsp${isNaN(when)?'':' on '+when.toLocaleString()} with its session: `+
-    `${L} ${L===1?'layer':'layers'}${n?`, ${n} ${n===1?'image':'images'}`:', settings only'}. Restore it? This replaces the current settings and layers; the images are added to the library.`;
+    `${n?`${n} ${n===1?'image':'images'}`:'settings only'}. Restore it? This replaces the current settings and the map; the images are added to the library.`;
   wrap.append(p);
   openModal('Restore session',wrap,null,async()=>{ closeModal(); try{ await restoreSession(carrier.session); }catch(e){ console.warn(e); toast('The session could not be restored'); } },'Restore');
 }
@@ -3227,25 +3131,28 @@ async function restoreSession(sess){
     if(rec.depthOf!=null&&items[rec.depthOf]) it.depthOf=items[rec.depthOf];
     if(rec.quadOf!=null&&items[rec.quadOf]) it.quadOf=items[rec.quadOf]; });
   const byRef=(i,name)=>(i!=null&&items[i])||(name&&S.items.find(x=>x.name===name))||null;
-  // settings
-  const set=head.settings||{};
+  // settings; sessions saved before the layer system merged the layers in, per layer, top first
+  let set=head.settings||{}, mapName=head.mapName??null, mapRef=head.map??null;
+  const saved=Array.isArray(head.layers)?head.layers:null;
+  if(saved&&saved.length){
+    const merged={...set};
+    const order=saved.map((L,k)=>k);
+    if(head.activeLayer!=null&&head.activeLayer<order.length){ order.sort((a,b)=>(a===head.activeLayer?1:0)-(b===head.activeLayer?1:0)); }
+    for(const k of order){ const L=saved[k]; if(!L||!L.opts) continue;
+      for(const k2 of Object.keys(L.opts)) if(k2 in DEF&&typeof L.opts[k2]===typeof DEF[k2]) merged[k2]=L.opts[k2]; }
+    set=merged;
+    if(!mapName){ const m=[...saved].reverse().find(L=>L&&(L.map!=null||L.mapName)); if(m){ mapRef=m.map??null; mapName=m.mapName??null; } }
+  }
   for(const k of Object.keys(DEF)) if(!SAVE_KEYS.includes(k)&&k in set&&typeof set[k]===typeof DEF[k]) O[k]=set[k];
   coerceRemoved(O); S.typeW={...(head.typeW||{})};
   S.cur=byRef(head.base)||S.cur; S.wfSrc=byRef(head.wfSrc);
-  // layers: reuse existing layer objects (and their GPU textures) where possible
-  const saved=head.layers.length?head.layers:[{name:'Layer 1',on:true,opts:pickKeys(O,LAYER_KEYS),map:null}];
-  const old=S.layers||[];
-  S.layers=saved.map((l,k)=>{ const L=old[k]||{tex:{},fbo:{},st:{}};
-    const opts=coerceRemoved({...pickKeys(O,LAYER_KEYS),...l.opts});
-    return Object.assign(L,{name:l.name||'Layer '+(k+1),on:l.on!==false,opts,mapItem:byRef(l.map,l.mapName)}); });
-  S.active=Math.min(Math.max(0,head.activeLayer|0),S.layers.length-1);
-  if(glOK){ S.layers.forEach(ensureLayerTextures); }
-  applyLayer(S.layers[S.active]);
+  const found=(mapName||mapRef!=null)?byRef(mapRef,mapName):null;
+  S.mapItem=found; S.mapName=S.mapItem?S.mapItem.name:null; S.mapImg=S.mapItem?S.mapItem.src:null;
   if(glOK){ ensureTarget('a'); ensureTarget('b'); }
-  pruneSamples(); syncControls(); nzSync(); renderLibrary(); renderLayers();
+  pruneSamples(); syncControls(); nzSync(); renderLibrary();
   if(typeof head.view==='number') setView(head.view);
   await update(0); renderNote();
-  const missing=saved.filter(l=>l.mapName&&!byRef(l.map,l.mapName)).map(l=>l.mapName);
+  const missing=mapName&&!found?[mapName]:[];
   toast(missing.length?`Session restored. Not in the library: ${missing.join(', ')}`:'Session restored');
 }
 
@@ -3366,15 +3273,7 @@ function framePlan(){
 }
 /* one full loop of the animation, in shader time (null when nothing animates) */
 function loopT(){
-  let T=(O.mode==='ripple'&&O.rEmit==='seq')?rippleCycle():WAVE_PERIOD[O.mode];
-  if(S.layers&&S.layers.length>1){   // several layers: a span every visible ripple layer completes whole cycles in
-    captureActive(); const Q=Math.PI/2, gcd=(a,b)=>b?gcd(b,a%b):a; let units=0;
-    for(const L of S.layers.filter(L=>L.on&&L.opts.mode==='ripple')){
-      const sp=(L.opts.speed||0)/(O.speed||1); if(!sp) continue;
-      const per=(L.opts.rEmit==='seq'?Math.max(Q,Math.round(L.opts.rCycle/Q)*Q):Q)/sp, u=Math.max(1,Math.round(per/Q));
-      units=units?units*u/gcd(units,u):u; }
-    if(units&&units<=96) T=units*Q;
-  }
+  const T=(O.mode==='ripple'&&O.rEmit==='seq')?rippleCycle():WAVE_PERIOD[O.mode];
   return T||null;
 }
 const bell=p=>0.5-0.5*Math.cos(6.28318*p);
@@ -3736,14 +3635,14 @@ function removeItem(it){
   S.items.splice(i,1);
   if(S.wfSrc===it) S.wfSrc=null;
   if(S.mapItem===it){ S.mapItem=null; S.mapImg=null; S.mapName=null; }
-  (S.layers||[]).forEach(L=>{ if(L.mapItem===it) L.mapItem=null; });
+
   if(S.cur===it){ setBase(S.items[Math.min(i,S.items.length-1)]); return; }
   renderLibrary(); syncControls(); update(1);
 }
 /* the bundled examples step aside once real images arrive, unless one is still in use */
 function pruneSamples(){
   if(!S.items.some(i=>!i.sample&&!i.live)) return;
-  S.items=S.items.filter(i=>!i.sample||i===S.cur||i===S.mapItem||i===S.wfSrc||(S.layers||[]).some(L=>L.mapItem===i));
+  S.items=S.items.filter(i=>!i.sample||i===S.cur||i===S.mapItem||i===S.wfSrc);
 }
 async function addFiles(files,role){
   endSplash();
@@ -3770,7 +3669,7 @@ function renderLibrary(){
   const strip=$('#strip'); strip.querySelectorAll('.item').forEach(e=>e.remove());
   const add=strip.querySelector('.add'), wf=wfItem(), only=S.items.length<2;
   S.items.forEach(it=>{
-    const isB=it===S.cur, isM=it===S.mapItem||(S.layers||[]).some(L=>L.mapItem===it), isW=O.useWorkflow&&it===wf&&!!it.meta;
+    const isB=it===S.cur, isM=it===S.mapItem, isW=O.useWorkflow&&it===wf&&!!it.meta;
     const d=document.createElement('div');
     d.className='item'+(isB?' is-base':'')+(isM?' is-map':'');
     const cls=it.meta?(it.meta.workflow?'ok':'api'):'';
@@ -3879,32 +3778,6 @@ setLibOpen(!!uiPref.libOpen);
 $('#libToggle').addEventListener('click',()=>setLibOpen(!$('#lib').classList.contains('collapsed')?false:true));
 $('#focusBtn').addEventListener('click',()=>setFocus(!$('.app').classList.contains('focus')));
 
-/* ---------- layers list ---------- */
-function layerSummary(L){
-  const o=L.opts, src=[o.useWorkflow?'workflow':null,o.useQuad?'quadtree':null,L.mapItem?L.mapItem.name.replace(/\.[^.]+$/,''):null].filter(Boolean).join(' + ')||'no source';
-  const mode=o.mode==='ripple'&&o.rStyle!=='sine'?o.rStyle:o.mode;
-  return `${src} · ${mode}${o.mode==='ripple'&&o.rEmit==='seq'?' seq':''} · ${o.strength}%${o.layerMix<1?' · '+Math.round(o.layerMix*100)+'% opacity':''}`;
-}
-function renderLayers(){
-  const box=$('#layers'); if(!box||!S.layers) return;
-  captureActive(); box.innerHTML='';
-  const n=S.layers.length;
-  for(let i=n-1;i>=0;i--){   // top of the list = applied last
-    const L=S.layers[i], row=document.createElement('div');
-    row.className='layer'+(i===S.active?' active':'')+(L.on?'':' off');
-    row.innerHTML=`<input type="checkbox" ${L.on?'checked':''} aria-label="Show ${esc(L.name)}" title="Show or hide this layer">
-      <button class="lsel" title="Edit this layer"><span class="ln">${esc(L.name)}</span><span class="ls">${esc(layerSummary(L))}</span></button>
-      <span class="lbtns"><button data-m="1" aria-label="Move up" title="Move up" ${i===n-1?'disabled':''}>↑</button><button data-m="-1" aria-label="Move down" title="Move down" ${i===0?'disabled':''}>↓</button><button data-x aria-label="Delete ${esc(L.name)}" title="Delete layer" ${n<2?'disabled':''}>×</button></span>`;
-    row.querySelector('input').addEventListener('change',e=>{ L.on=e.target.checked; row.classList.toggle('off',!L.on); S.dirty=true; });
-    row.querySelector('.lsel').addEventListener('click',()=>selectLayer(i));
-    row.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>moveLayer(i,+b.dataset.m)));
-    row.querySelector('[data-x]').addEventListener('click',()=>removeLayer(i));
-    box.appendChild(row);
-  }
-  $('#layerTag').textContent=$('#layerTag2').textContent=n>1?` · ${S.layers[S.active].name.toLowerCase()}`:'';
-}
-$('#addLayer').addEventListener('click',addLayer);
-
 /* ---------- groups: chips that open floating popups ----------
    The rail on the stage: Presets and Base & displace sources start open. Open popups stack down beside the rail;
    when the next one would not fit, the ones open longest close to make room. Save and Record sit at the end of the
@@ -3980,9 +3853,9 @@ function renderSummaries(){
   $('#mapinfo').textContent=S.mapItem?`${O.mapMode} · ${O.mapCombine==='replace'?'map only':'added'}`:'';
   $('#mapgrp').hidden=!S.mapItem;
   if(S.cur) syncComfy();
-  $('#sum-layers').textContent=S.layers?`${S.layers.length} · editing ${S.layers[S.active]?.name.toLowerCase()||''}`:'';
   if(typeof nzSyncLink==='function') nzSyncLink();
   $('#sum-sources').textContent=[O.useWorkflow&&'workflow',O.useQuad&&'quadtree',S.mapItem&&'map'].filter(Boolean).join(' + ')||'none';
+  $('#sum-regions').textContent=O.distMetric==='euclidean'?'euclidean':O.distMetric;
 }
 
 $('#importset').addEventListener('click',()=>{
@@ -4001,45 +3874,40 @@ $('#importset').addEventListener('click',()=>{
 });
 
 /* ---------- presets ----------
-   A preset is a look: every setting that shapes the result (all layers included, with link-type weights),
-   never the images or the save options. Maps are referenced by name: a layer whose map is in the library
-   gets it back; otherwise (or when the preset had none) the layer keeps the map it has.
+   A preset is a look: every setting that shapes the result,
+   never the images or the save options. The map is referenced by name: a preset whose map is in the library
+   gets it back; otherwise (or when the preset had none) the map it has is kept.
    Stored in this tool's private per-person database where it runs as a claude.ai artifact (synced across devices),
    otherwise in this browser. Export / import moves them between the two. */
 const PRESET_LOCAL='wdl-presets';
 const PS={list:[],activeId:null,store:null,undo:null,lastSig:''};
 function lookNow(){
-  if(S.layers) captureActive();
-  const settings={}; for(const k of Object.keys(DEF)) if(!SAVE_KEYS.includes(k)&&!LAYER_KEYS.includes(k)) settings[k]=O[k];
-  return {settings,typeW:{...(S.typeW||{})},activeLayer:S.active||0,view:S.view,playing:!!S.playing,time:S.time,
+  const settings={}; for(const k of Object.keys(DEF)) if(!SAVE_KEYS.includes(k)) settings[k]=O[k];
+  return {settings,typeW:{...(S.typeW||{})},view:S.view,playing:!!S.playing,time:S.time,
     noise:{...NZ},noiseBase:!!S.noiseItem&&S.cur===S.noiseItem,
-    layers:(S.layers||[]).map(L=>({name:L.name,on:L.on,opts:{...L.opts},mapName:L.mapItem?.name||null}))};
+    mapName:S.mapItem?.name||null};
 }
 /* presets saved before noise travelled with them carry the shorter signature; withNoise=false rebuilds that one */
-const lookSig=(l,withNoise=true)=>JSON.stringify([l.settings,l.typeW,l.layers.map(x=>[x.on,x.opts,x.mapName]),l.view??null,...(withNoise&&l.noise?[l.noise,!!l.noiseBase]:[])]);
+const lookSig=(l,withNoise=true)=>JSON.stringify([l.settings,l.typeW,l.mapName??null,l.view??null,...(withNoise&&l.noise?[l.noise,!!l.noiseBase]:[])]);
 const lookEdited=(p,now)=>lookSig(now)!==p.sig&&(!!p.noise||lookSig(now,false)!==p.sig);
 function applyLook(look,{keepMaps=false}={}){
   endSplash();
-  const set=look.settings||{};
-  for(const k of Object.keys(DEF)) if(!SAVE_KEYS.includes(k)&&!LAYER_KEYS.includes(k)&&k in set&&typeof set[k]===typeof DEF[k]) O[k]=set[k];
+  let set=look.settings||{};
+  if(Array.isArray(look.layers)&&look.layers.length){   // presets saved while layers existed: their per-layer settings live in the active layer
+    const L=look.layers[Math.min(Math.max(0,look.activeLayer|0),look.layers.length-1)]||{};
+    set={...set,...(L.opts||{})}; if(!look.mapName&&L.mapName) look={...look,mapName:L.mapName}; }
+  for(const k of Object.keys(DEF)) if(!SAVE_KEYS.includes(k)&&k in set&&typeof set[k]===typeof DEF[k]) O[k]=set[k];
   coerceRemoved(O); S.typeW={...(look.typeW||{})};
-  if(S.layers) captureActive();
-  const old=S.layers||[], src=look.layers?.length?look.layers:[{name:'Layer 1',on:true,opts:{},mapName:null}];
-  S.layers=src.map((l,k)=>{
-    const L=old[k]||{tex:{},fbo:{},st:{}}, prev=old[k]?.mapItem||null;
-    const found=l.mapItem||(l.mapName?S.items.find(i=>i.name===l.mapName&&!i.loading&&!i.broken):null);
-    const opts=coerceRemoved({...pickKeys(DEF,LAYER_KEYS),...l.opts});
-    for(const k of LAYER_KEYS) if(typeof opts[k]!==typeof DEF[k]) opts[k]=DEF[k];
-    return Object.assign(L,{name:l.name||'Layer '+(k+1),on:l.on!==false,opts,mapItem:keepMaps?l.mapItem||null:(found||prev)});   // maps are content: a preset swaps one in by name, never takes one away
-  });
-  S.active=Math.min(Math.max(0,look.activeLayer|0),S.layers.length-1);
-  if(glOK) S.layers.forEach(ensureLayerTextures);
-  applyLayer(S.layers[S.active]);
+  // maps are content: a preset swaps one in by name, never takes one away
+  const found=look.mapItem||(look.mapName?S.items.find(i=>i.name===look.mapName&&!i.loading&&!i.broken):null);
+  if(keepMaps) S.mapItem=look.mapItem||S.mapItem;
+  else S.mapItem=found||S.mapItem;
+  S.mapName=S.mapItem?S.mapItem.name:null; S.mapImg=S.mapItem?S.mapItem.src:null;
   if(glOK){ ensureTarget('a'); ensureTarget('b'); }
   // what was on screen: the view tab, playing or paused, and the paused frame
   if(typeof look.playing==='boolean') S.playing=look.playing;
   if(look.playing===false&&typeof look.time==='number') S.time=look.time;
-  syncControls(); renderLibrary(); renderLayers();
+  syncControls(); renderLibrary();
   if(Number.isInteger(look.view)&&look.view>=0&&look.view<VIEW_NAMES.length) setView(look.view);
   // noise: settings always; the live card becomes the base only where the base is an example or already noise, never over your own image
   let lv=1;
@@ -4081,24 +3949,24 @@ async function initPresets(){
 }
 /* built-in presets, first in the list. A built-in can bring content (content.base / content.maps: bundled examples), which loads before the look lands. */
 function factoryLook(over){
-  const settings={}, opts={};
-  for(const k of Object.keys(DEF)){ if(SAVE_KEYS.includes(k)) continue; (LAYER_KEYS.includes(k)?opts:settings)[k]=DEF[k]; }
-  for(const [k,v] of Object.entries(over)){ if(!(k in DEF)||typeof v!==typeof DEF[k]) continue; (LAYER_KEYS.includes(k)?opts:settings)[k]=v; }
-  return {settings,typeW:{},activeLayer:0,layers:[{name:'Layer 1',on:true,opts,mapName:null}]};
+  const settings={};
+  for(const k of Object.keys(DEF)){ if(SAVE_KEYS.includes(k)) continue; settings[k]=DEF[k]; }
+  for(const [k,v] of Object.entries(over)){ if(!(k in DEF)||typeof v!==typeof DEF[k]) continue; settings[k]=v; }
+  return {settings,typeW:{},mapName:null};
 }
 const LOGO_NAME='miscgen-logo-map.png';
-const twinLook=()=>{ const l=factoryLook(SPLASH); l.layers[0].mapName=LOGO_NAME; return l; };
+const twinLook=()=>{ const l=factoryLook(SPLASH); l.mapName=LOGO_NAME; return l; };
 const FACTORY=[
   {id:'f-noise',name:'Noise',icon:'noise',factory:true,special:'noise',...factoryLook(SPLASH)},
   {id:'f-twins',name:'Twins',icon:'logo',factory:true,content:{base:'@logo',maps:['@logo']},...twinLook()},
-  {id:'f-comfyui',name:'ComfyUI',icon:'reja',factory:true,content:{base:'Reja_Style_00109_.png'},...{"settings":{"collapseReroutes":false,"hideBypassed":true,"dropNotes":true,"direction":"auto","treePull":true,"routing":"POLYLINE","nodeSpacing":85,"layerSpacing":38,"margin":6.5,"nodeStyle":"filled","nodeH":89,"nodeWidth":"fit","outlineW":1.8,"edgeW":0.35,"radius":0.5,"dash":0,"ports":true,"taper":-0.75,"labelMode":"both","abbrLen":4,"textSize":2.02,"font":"tex","fontWeight":"400","tracking":-0.08,"labelPos":"inside","upper":false,"labelGap":0.35,"textStroke":0.09,"labelReach":0.59,"reliefMode":"engrave","reliefAmt":0.71,"bevel":0.6,"reliefDepth":1.45,"lightAngle":250,"groove":0.43,"edgeRelief":0.99,"mode":"shear","strength":30,"reach":60,"softness":3.05,"wavelength":1.5,"waveWidth":0.16,"speed":1,"rStyle":"sine","rDir":"out","rEmit":"all","rCycle":8,"rSpread":0.75,"rWidth":0.12,"rSteps":4,"rGloss":0.6,"rChirp":0,"rNoise":0,"rNoiseScale":8,"rBoil":1,"rChroma":0,"nodeWt":1.35,"edgeWt":1,"labelWt":1.45,"depthFade":0.2,"invert":false,"procSize":"1536","overlay":0,"overlayColor":"original","palette":"spectral","cStart":"#2d0b59","cEnd":"#fde68a","cSolid":"#ffffff","cNode":"#ffffff","cEdge":"#7fd1ff","cLabel":"#ffb35c","blend":"normal","ovThick":0,"glow":0,"glowAmt":0.6,"useWorkflow":true,"layerMix":1,"layerRelief":true,"useQuad":false,"quadSrc":"base","quadDetail":0.55,"quadDepth":7,"quadDraw":"lines","quadLineW":0.3,"quadTaper":0.6,"quadDot":0.35,"quadAmt":1,"quadCalm":1,"quadLib":"mosaic","mapMode":"seeds","mapCombine":"add","mapFit":"contain","mapAmt":1,"mapSoft":0.4,"mapAngle":45,"mapThresh":0.86,"mapFeather":3.8,"mapSeedSoft":0,"mapInvert":false,"mapRelief":true},"typeW":{"FLOAT":-1,"SIGMAS":-1,"MODEL":1,"INT":-1,"STG_ADVANCED_PRESET":-1},"view":0,"activeLayer":0,"layers":[{"name":"Layer 1","on":true,"opts":{"useWorkflow":true,"mode":"shear","strength":30,"reach":60,"softness":3.05,"wavelength":1.5,"waveWidth":0.16,"speed":1,"nodeWt":1.35,"edgeWt":1,"labelWt":1.45,"labelReach":0.59,"depthFade":0.2,"invert":false,"rStyle":"sine","rDir":"out","rEmit":"all","rCycle":8,"rSpread":0.75,"rWidth":0.12,"rSteps":4,"rGloss":0.6,"rChirp":0,"rNoise":0,"rNoiseScale":8,"rBoil":1,"rChroma":0,"mapMode":"seeds","mapCombine":"add","mapFit":"contain","mapAmt":1,"mapSoft":0.4,"mapAngle":45,"mapThresh":0.86,"mapFeather":3.8,"mapSeedSoft":0,"mapInvert":false,"mapRelief":true,"layerMix":1,"layerRelief":true,"useQuad":false,"quadSrc":"base","quadDetail":0.55,"quadDepth":7,"quadDraw":"lines","quadLineW":0.3,"quadTaper":0.6,"quadDot":0.35,"quadAmt":1,"quadCalm":1}}]}},
+  {id:'f-comfyui',name:'ComfyUI',icon:'reja',factory:true,content:{base:'Reja_Style_00109_.png'},...{"settings":{"collapseReroutes":false,"hideBypassed":true,"dropNotes":true,"direction":"auto","treePull":true,"routing":"POLYLINE","nodeSpacing":85,"layerSpacing":38,"margin":6.5,"nodeStyle":"filled","nodeH":89,"nodeWidth":"fit","outlineW":1.8,"edgeW":0.35,"radius":0.5,"dash":0,"ports":true,"taper":-0.75,"labelMode":"both","abbrLen":4,"textSize":2.02,"font":"tex","fontWeight":"400","tracking":-0.08,"labelPos":"inside","upper":false,"labelGap":0.35,"textStroke":0.09,"labelReach":0.59,"reliefMode":"engrave","reliefAmt":0.71,"bevel":0.6,"reliefDepth":1.45,"lightAngle":250,"groove":0.43,"edgeRelief":0.99,"mode":"shear","strength":30,"reach":60,"softness":3.05,"wavelength":1.5,"waveWidth":0.16,"speed":1,"rStyle":"sine","rDir":"out","rEmit":"all","rCycle":8,"rSpread":0.75,"rWidth":0.12,"rSteps":4,"rGloss":0.6,"rChirp":0,"rNoise":0,"rNoiseScale":8,"rBoil":1,"rChroma":0,"nodeWt":1.35,"edgeWt":1,"labelWt":1.45,"depthFade":0.2,"invert":false,"procSize":"1536","overlay":0,"overlayColor":"original","palette":"spectral","cStart":"#2d0b59","cEnd":"#fde68a","cSolid":"#ffffff","cNode":"#ffffff","cEdge":"#7fd1ff","cLabel":"#ffb35c","blend":"normal","ovThick":0,"glow":0,"glowAmt":0.6,"useWorkflow":true,"useQuad":false,"quadSrc":"base","quadDetail":0.55,"quadDepth":7,"quadDraw":"lines","quadLineW":0.3,"quadTaper":0.6,"quadDot":0.35,"quadAmt":1,"quadCalm":1,"quadLib":"mosaic","mapMode":"seeds","mapCombine":"add","mapFit":"contain","mapAmt":1,"mapSoft":0.4,"mapAngle":45,"mapThresh":0.86,"mapFeather":3.8,"mapSeedSoft":0,"mapInvert":false,"mapRelief":true},"typeW":{"FLOAT":-1,"SIGMAS":-1,"MODEL":1,"INT":-1,"STG_ADVANCED_PRESET":-1},"view":0,"mapName":null}},
 ];
 const sortedPresets=()=>[...FACTORY,...[...PS.list].sort((a,b)=>(a.created||'').localeCompare(b.created||'')||a.name.localeCompare(b.name))];
 function resetLook(){
-  // the tool's defaults, one layer; images stay (layer 1 keeps the map in slot 2)
-  const keep=(S.layers&&S.layers[0])?.mapItem||S.mapItem||null;
-  PS.undo={look:{...lookNow(),layers:(S.layers||[]).map(L=>({name:L.name,on:L.on,opts:{...L.opts},mapItem:L.mapItem}))},activeId:PS.activeId};
-  const look=factoryLook({}); look.layers[0].mapItem=keep;
+  // the tool's defaults; images stay (the map stays in slot 2)
+  const keep=S.mapItem||null;
+  PS.undo={look:{...lookNow(),mapItem:keep},activeId:PS.activeId};
+  const look=factoryLook({}); look.mapItem=keep;
   applyLook(look,{keepMaps:true}); PS.activeId=null; renderPresets(); toast('Settings reset to the defaults');
 }
 function presetThumb(){
@@ -4126,7 +3994,7 @@ function renderPresets(){
 }
 async function loadPreset(p){
   if(!p) return;
-  PS.undo={look:{...lookNow(),layers:(S.layers||[]).map(L=>({name:L.name,on:L.on,opts:{...L.opts},mapItem:L.mapItem}))},activeId:PS.activeId};
+  PS.undo={look:{...lookNow(),mapItem:S.mapItem||null},activeId:PS.activeId};
   // a built-in with its own images: fetch them first so the look's maps find them by name, then put its base in place
   // your own copy of a built-in (same name) brings the built-in's images too; any bundled map a look uses is fetched
   if(S.splash) endSplash();
@@ -4137,14 +4005,14 @@ async function loadPreset(p){
   }
   let base=null;
   const content=p.content||FACTORY.find(f=>f.content&&f.name.toLowerCase()===String(p.name||'').trim().toLowerCase())?.content;
-  const maps=new Set([...(content?.maps||[]),...(p.layers||[]).map(l=>l.mapName).filter(n=>n&&EXAMPLES[n])]);
+  const maps=new Set([...(content?.maps||[]),...(p.mapName&&EXAMPLES[p.mapName]?[p.mapName]:[])]);
   const res=n=>n==='@logo'?(S.logoItem&&(S.items.includes(S.logoItem)||S.items.push(S.logoItem),S.logoItem)):ensureExample(n);
   try{ [base]=await Promise.all([content?res(content.base):null,...[...maps].map(res)]); }catch(e){ console.warn('preset content',e); }
   applyLook(p); PS.activeId=p.id;
-  if(p.factory&&!p.layers?.[0]?.mapName&&(S.mapItem||S.layers?.some(L=>L.mapItem))){   // a built-in with no map leaves none behind
-    S.mapItem=null; S.mapImg=null; S.mapName=null; (S.layers||[]).forEach(L=>{ L.mapItem=null; }); syncControls(); S.dirty=true; }
+  if(p.factory&&!p.mapName&&S.mapItem){   // a built-in with no map leaves none behind
+    S.mapItem=null; S.mapImg=null; S.mapName=null; syncControls(); S.dirty=true; }
   if(base&&S.cur!==base){ S.cur=base; pruneSamples(); renderLibrary(); update(0).then(renderNote); }
-  if(p.factory||!p.sig) p.sig=lookSig(lookNow());   // built-ins: 'edited' is measured from how they first land
+  if(p.factory||!p.sig||p.layers) p.sig=lookSig(lookNow());   // built-ins: 'edited' is measured from how they first land
   renderPresets();
 }
 function stepPreset(d){
@@ -4163,7 +4031,7 @@ async function savePreset(name,{overwrite=null}={}){
 function askName(title,value,ok){
   const wrap=document.createElement('div'); wrap.className='pman';
   const inp=document.createElement('input'); inp.type='text'; inp.value=value; inp.maxLength=60; inp.setAttribute('aria-label','Preset name');
-  const p=document.createElement('p'); p.className='hint'; p.textContent='Saves what you see: every setting of every layer, the view tab, and the paused frame. Not the images; maps come back by name when they are in the library.';
+  const p=document.createElement('p'); p.className='hint'; p.textContent='Saves what you see: every setting, the view tab, and the paused frame. Not the images; the map comes back by name when it is in the library.';
   wrap.append(inp,p);
   const go=()=>{ const v=inp.value.trim(); if(!v){ inp.focus(); return; } closeModal(); ok(v); };
   inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); go(); } });
@@ -4171,7 +4039,7 @@ function askName(title,value,ok){
 }
 function suggestName(){
   const m=O.mode==='ripple'?(O.rEmit==='seq'?'Sequenced ripple':O.rEmit==='interfere'?'Interference':'Ripple'):O.mode[0].toUpperCase()+O.mode.slice(1);
-  const n=S.layers?.length||1; return `${m}${O.useQuad?' · quadtree':''}${n>1?` · ${n} layers`:''}`;
+  return `${m}${O.useQuad?' · quadtree':''}`;
 }
 function managePresets(){
   const wrap=document.createElement('div'); wrap.className='pman';
@@ -4226,7 +4094,7 @@ function thumbOf(c){ const t=document.createElement('canvas'), s=Math.min(1,384/
 
 /* ---------- noise generator: live, math-only images ----------
    One generator. Its picture is a library card, live-noise.png, that redraws itself whenever a noise setting changes,
-   wherever it is used: as the base, as a layer's displacement map, or both ("live in"). The opening screen starts with
+   wherever it is used: as the base or as the displacement map ("live in"). The opening screen starts with
    it as the base, set to stone, so the first thing anyone touches is live. While a slider moves it redraws at low
    resolution and stretches; on release it redraws sharp. "Bake" copies the current picture into the library as a fixed
    image. Every pattern is a function of position, scale and seed only, measured in half the short side, so any size
@@ -4293,7 +4161,7 @@ const NZ_DEFAULT_SIZE=[1600,900];
 function nzMakeLive(){ const [w,h]=nzLiveSize(); const c=nzRender(w,h,NZ);
   return {name:'live-noise.png',live:true,meta:null,src:c,w,h,thumb:thumbOf(c),noise:{...NZ}}; }
 /* where the live card is used right now */
-function nzUses(){ const it=S.noiseItem; return {base:!!it&&S.cur===it, map:!!it&&(S.mapItem===it||(S.layers||[]).some(L=>L.mapItem===it))}; }
+function nzUses(){ const it=S.noiseItem; return {base:!!it&&S.cur===it, map:!!it&&S.mapItem===it}; }
 /* "match the base" follows the base image; when the noise is the base itself it keeps the default size */
 function nzLiveSize(){
   if(NZ.size!=='base') return NZ.size.split('x').map(Number);
@@ -4425,8 +4293,8 @@ nzSync('none');
     ['.grp[data-grp="rec"]','record','catch the motion, the ripples and waves, and keep it as a video.'],
     ['.grp[data-grp="presets"]','presets','three places to begin. noise: a purple moiré with the logo carved in. twins: the logo moving itself. comfyui: an image moved by the workflow that made it. tap a circle; yours join them.'],
     ['.grp[data-grp="noise"]','noise','a pattern that never stops moving: stone, ridges, cells, rings, sigil, moiré, static. color it, then let it be the base, the push, or both. bake it to keep one still.'],
-    ['.grp[data-grp="layers"]','layers','one push on top of another, from the bottom up. each has its own mood and its own map.'],
     ['.grp[data-grp="sources"]','maps','everything you brought in. say who is the base, who pushes, and who holds the workflow.'],
+    ['.grp[data-grp="regions"]','regions','how the territory around each shape is measured. euclidean, manhattan, or chebyshev.'],
     ['.grp[data-grp="disp"]','displacement','what moves the pixels, and how: ripple, swell, shear. how far, how hard, how soft.'],
     ['.grp[data-grp="map"]','custom map','how the pushing image is heard: as shapes, as heights, as gray, as direction.'],
     ['.grp[data-grp="relief"]','relief','carves the shapes into the surface, or lifts them out. choose where the light comes from.'],
@@ -4468,7 +4336,6 @@ function ensureExample(name){
 syncControls();
 getDownloads();   // resolve the save capability early so the first click is instant
 if(glOK){ try{ initGL(); }catch(e){ console.error(e); } }
-initLayers();
 initPresets();
 S.items=[];
 /* the bundled example: a real ComfyUI render with its own workflow. Pixels ship as WebP, the workflow and prompt
