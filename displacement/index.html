@@ -507,6 +507,14 @@ input[type=checkbox]:focus-visible{outline:1px solid var(--accent);outline-offse
 .nzprev:hover{border-color:var(--accent)}
 .nzprev:active{transform:scale(.985)}
 .nzpats{gap:4px 12px!important}
+.nzcols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 2px}
+.nzcols label{display:flex;gap:5px;align-items:center;min-width:0}
+.nzcols input[type=color]{width:22px;height:18px;padding:0;border:0;background:none;cursor:pointer;flex:none}
+.nzcols input[type=text]{min-width:0;width:100%;font:inherit;font-size:12px;color:var(--muted);background:none;border:0;border-bottom:1px dotted var(--line);padding:2px 0}
+.grp[data-grp=canvas] .gb{display:grid;gap:7px}
+.nzwh{display:flex;align-items:center;gap:6px;grid-column:2/-1}
+.nzwh input{width:64px;font:inherit;font-size:13px;color:var(--fg);background:none;border:0;border-bottom:1px dotted var(--line);padding:2px 0;text-align:center}
+.nzwh input:focus{outline:0;border-bottom-color:var(--accent)}
 .nzpats button{font-size:13px!important}
 .nzpal{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 .nzpal button{height:14px;padding:0;border:0;background:var(--sw);cursor:pointer;transition:transform .15s}
@@ -1235,7 +1243,7 @@ body.comfy-off .panel .comfy{opacity:.25!important;pointer-events:none}
     <details class="grp" data-grp="save">
       <summary><span class="gt">Export</span><span class="gs" id="saveres"></span></summary>
       <div class="gb">
-      <div class="row"><label for="procSize">Resolution</label>
+      <div class="row" id="procRow"><label for="procSize">Resolution</label>
         <select id="procSize" data-opt="procSize" data-lv="0">
           <option value="768">768 px</option><option value="1024">1024 px</option><option value="1536">1536 px</option><option value="2048">2048 px</option><option value="orig">Original (max 4096)</option>
         </select></div>
@@ -1256,6 +1264,7 @@ body.comfy-off .panel .comfy{opacity:.25!important;pointer-events:none}
       <div class="row" data-lossy><label for="quality">Quality</label><output data-for="quality"></output>
         <input type="range" id="quality" data-opt="quality" data-lv="9" min="0.5" max="1" step="0.01"></div>
       <label class="check"><input type="checkbox" id="saveOverlay" data-opt="saveOverlay" data-lv="9">Include the overlay in saved results</label>
+      <label class="check" id="savePinsRow" title="When the points are shown on the result, they are saved on top of it"><input type="checkbox" id="savePins" data-opt="savePins" data-lv="9">Include the points when shown</label>
       <div class="row" data-png><label for="saveSession">Embed session</label>
         <select id="saveSession" data-opt="saveSession" data-lv="9">
           <option value="used">Settings + images in use</option><option value="library">Settings + whole library</option><option value="settings">Settings only</option><option value="off">Off</option>
@@ -1378,12 +1387,25 @@ body.comfy-off .panel .comfy{opacity:.25!important;pointer-events:none}
         <div class="srbtns"><button class="btn sm" id="presetSave">Save as new…</button><button class="btn sm" id="presetUpdate" hidden>Update</button><button class="btn sm" id="presetUndo" hidden>Undo</button><button class="btn sm" id="presetManage">Manage…</button><button class="btn sm" id="presetReset" title="Every setting back to the tool's defaults. Keeps your images.">Reset</button></div>
       </div>
     </div></details>
+    <details class="grp" data-grp="canvas"><summary><span class="gt">Canvas</span><span class="gs" id="sum-canvas"></span></summary><div class="gb">
+      <div class="row"><label for="cvW">size</label>
+        <span class="nzwh"><input type="number" id="cvW" min="64" max="4096" step="1" aria-label="Width"><span>×</span><input type="number" id="cvH" min="64" max="4096" step="1" aria-label="Height"><button class="btn sm" id="cvSwap" title="Swap width and height">⇄</button></span></div>
+      <div class="seg nzpats" id="cvAspect" role="group" aria-label="Shape"><button data-v="auto" title="Follow the base image">auto</button><button data-v="16:9">16:9</button><button data-v="9:16">9:16</button><button data-v="1:1">1:1</button><button data-v="4:3">4:3</button><button data-v="3:4">3:4</button></div>
+      <div class="seg nzpats" id="cvLong" role="group" aria-label="Long side"><button data-v="1024">1024</button><button data-v="1600">1600</button><button data-v="2048">2048</button><button data-v="4096">4096</button></div>
+      <div class="row" id="cvFitRow"><label>base fits</label>
+        <div class="seg nzpats" data-opt="canvasFit" data-lv="0" role="group" aria-label="How the base fits"><button data-value="cover" title="Fill the canvas, crop the rest">cover</button><button data-value="contain" title="Whole picture, black bars">contain</button><button data-value="stretch" title="Squeeze to fit">stretch</button></div></div>
+    </div></details>
     <details class="grp" data-grp="noise"><summary><span class="gt">Noise</span><span class="gs" id="sum-noise"></span></summary><div class="gb nzbox">
       <canvas class="nzprev" id="nzPrev" width="288" height="162" title="Click for a new seed"></canvas>
       <div class="nzpats seg" id="nzPat" role="group" aria-label="Pattern">
         <button data-v="stone" aria-pressed="true">stone</button><button data-v="ridges">ridges</button><button data-v="cells">cells</button><button data-v="rings">rings</button><button data-v="sigil">sigil</button><button data-v="moire">moiré</button><button data-v="static">static</button>
       </div>
       <div class="nzpal" id="nzPal" role="group" aria-label="Colour"></div>
+      <div class="nzcols" id="nzCols" aria-label="Custom colours">
+        <label title="shadow"><input type="color" id="nzCA" value="#000000"><input type="text" id="nzCAt" maxlength="7" spellcheck="false" aria-label="Shadow hex"></label>
+        <label title="middle"><input type="color" id="nzCB" value="#808080"><input type="text" id="nzCBt" maxlength="7" spellcheck="false" aria-label="Middle hex"></label>
+        <label title="light"><input type="color" id="nzCC" value="#ffffff"><input type="text" id="nzCCt" maxlength="7" spellcheck="false" aria-label="Light hex"></label>
+      </div>
       <div class="row"><label for="nzScale">scale</label><output id="nzScaleO"></output>
         <input type="range" id="nzScale" min="0.25" max="4" step="0.05" value="1"></div>
       <div class="row"><label for="nzDetail">detail</label><output id="nzDetailO"></output>
@@ -1394,8 +1416,6 @@ body.comfy-off .panel .comfy{opacity:.25!important;pointer-events:none}
         <input type="range" id="nzFold" min="2" max="16" step="1" value="7"></div>
       <div class="row"><label for="nzContrast">contrast</label><output id="nzContrastO"></output>
         <input type="range" id="nzContrast" min="0.4" max="3" step="0.05" value="1"></div>
-      <div class="row"><label for="nzSize">size</label>
-        <select id="nzSize"><option value="base">match the base</option><option value="1600x900">1600 × 900</option><option value="1920x1080">1920 × 1080</option><option value="1080x1920">1080 × 1920</option><option value="1024x1024">1024 square</option><option value="2048x2048">2048 square</option></select></div>
       <div class="row nzlinkrow"><label>live in</label>
         <div class="seg nzlink" id="nzLink" role="group" aria-label="Where the live noise goes"><button data-v="base" title="Live noise is the base texture">base</button><button data-v="map" title="Live noise displaces the base">displace</button></div></div>
       <div class="srbtns"><button class="btn sm" id="nzRoll" title="New seed (click the preview too)">reroll</button><button class="btn sm" id="nzBake" title="Copy the current noise into the library as a fixed image">bake to library</button></div>
@@ -1772,7 +1792,7 @@ const DEF = {
   reliefMode:'engrave', reliefAmt:0.94, bevel:0.6, reliefDepth:1.4, lightAngle:250, groove:0.43, edgeRelief:0.99,
   mode:'ripple', strength:24.3, reach:42.5, softness:2, wavelength:3, waveWidth:0.16, speed:1,
   rStyle:'sine', rDir:'out', rEmit:'all', rCycle:8, rSpread:0.75, rWidth:0.12, rSteps:4, rGloss:0.6, rChirp:0, rNoise:0, rNoiseScale:8, rBoil:1, rChroma:0,
-  nodeWt:1, edgeWt:1.4, labelWt:0.75, depthFade:0.1, invert:false, procSize:'1536',
+  nodeWt:1, edgeWt:1.4, labelWt:0.75, depthFade:0.1, invert:false, procSize:'1536', canvas:'auto', canvasFit:'cover',
   overlay:0.35, overlayColor:'original', palette:'spectral', cStart:'#2d0b59', cEnd:'#fde68a', cSolid:'#ffffff',
   cNode:'#ffffff', cEdge:'#7fd1ff', cLabel:'#ffb35c', blend:'normal', ovThick:0, glow:0, glowAmt:0.6,
   useWorkflow:true,
@@ -1780,10 +1800,10 @@ const DEF = {
   mapMode:'seeds', mapCombine:'add', mapFit:'cover', mapAmt:1, mapSoft:0.4, mapAngle:45, mapThresh:0.5, mapFeather:0, mapSeedSoft:0, mapInvert:false, mapRelief:true,
   distMetric:'euclidean',
   usePins:false, pinSize:1.4, pinLine:0.3, pinAmt:1, pinBend:0,
-  fname:'{name}_{view}_{date}_{time}', project:'tablet', fmt:'png', quality:0.92, saveOverlay:true, saveSession:'used',
+  fname:'{name}_{view}_{date}_{time}', savePins:true, project:'tablet', fmt:'png', quality:0.92, saveOverlay:true, saveSession:'used',
   recFmt:'mov', recQ:'max', recDur:6, recFps:'30', anTime:true, anLight:true, anStrength:false, anOverlay:false, anLoop:true
 };
-const SAVE_KEYS=['fname','project','fmt','quality','saveOverlay','saveSession','recFmt','recQ','recDur','recFps','anTime','anLight','anStrength','anOverlay','anLoop'];   // remembered per browser, not part of the look
+const SAVE_KEYS=['fname','project','fmt','quality','saveOverlay','savePins','saveSession','recFmt','recQ','recDur','recFps','anTime','anLight','anStrength','anOverlay','anLoop'];   // remembered per browser, not part of the look
 const hex2rgb=h=>{ const m=/^#?([0-9a-f]{6})$/i.exec(h||''); const v=m?parseInt(m[1],16):0xffffff; return [(v>>16&255)/255,(v>>8&255)/255,(v&255)/255]; };
 const PALETTES={
   fire:['#2d0b59','#8c1c6b','#e0444a','#f9a03f','#fde68a'],
@@ -2759,15 +2779,46 @@ function drawPass(over,target,input){
   quad(); gl.bindFramebuffer(gl.FRAMEBUFFER,null);
 }
 
+/* ---------- master canvas ----------
+   one size for everything: the base is fitted into it, the noise is drawn at it, the maps, points, quadtree and
+   workflow layout are measured in it, and it is what you export. auto follows the base image. */
+const CANVAS_MAX=4096;
+function canvasDims(){ const m=/^(\d+)x(\d+)$/.exec(O.canvas||''); if(!m) return null;
+  const c=v=>Math.max(64,Math.min(CANVAS_MAX,+v)); return [c(m[1]),c(m[2])]; }
+/* draws the base item into the processing canvas. on a master canvas it is cover / contain / stretch */
+function fillBase(it){
+  const x=imgCv.getContext('2d'), W=S.W, H=S.H;
+  if(!canvasDims()||O.canvasFit==='stretch'){ x.drawImage(it.src,0,0,W,H); return; }
+  const k=(O.canvasFit==='contain'?Math.min:Math.max)(W/it.w,H/it.h), dw=it.w*k, dh=it.h*k;
+  x.fillStyle='#000'; x.fillRect(0,0,W,H); x.drawImage(it.src,(W-dw)/2,(H-dh)/2,dw,dh);
+}
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function syncCanvas(){
+  const cd=canvasDims(), [w,h]=cd||[S.W||1600,S.H||900];
+  if(document.activeElement!==$('#cvW')) $('#cvW').value=w; if(document.activeElement!==$('#cvH')) $('#cvH').value=h;
+  const g=gcd(w,h), rt=cd?`${w/g}:${h/g}`:'auto', L=Math.max(w,h);
+  $$('#cvAspect button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===rt)));
+  $$('#cvLong button').forEach(b=>b.setAttribute('aria-pressed',String(!!cd&&+b.dataset.v===L)));
+  $('#cvFitRow').hidden=!cd; $('#procRow').hidden=!!cd;
+  $('#sum-canvas').textContent=cd?`${w} × ${h}`:'auto';
+}
+function setCanvas(w,h){
+  if(w==null) O.canvas='auto';
+  else { const c=v=>Math.max(64,Math.min(CANVAS_MAX,Math.round(+v)||64)); O.canvas=c(w)+'x'+c(h); }
+  syncCanvas();
+  schedule(0); if(S.noiseItem) nzLive(false);
+}
+const cvCur=()=>{ const cd=canvasDims(); return cd||[S.W||1600,S.H||900]; };
 /* ---------- pipeline ---------- */
 let runId=0;
 async function update(level){
   const id=++runId, it=S.cur; if(!it) return;
   if(level<=0){
-    const cap=O.procSize==='orig'?4096:+O.procSize;
-    const sc=Math.min(1,cap/Math.max(it.w,it.h));
-    S.W=Math.max(2,Math.round(it.w*sc)); S.H=Math.max(2,Math.round(it.h*sc));
-    imgCv.width=S.W; imgCv.height=S.H; imgCv.getContext('2d').drawImage(it.src,0,0,S.W,S.H);
+    const cd=canvasDims();
+    if(cd){ S.W=cd[0]; S.H=cd[1]; }
+    else { const cap=O.procSize==='orig'?4096:+O.procSize, sc=Math.min(1,cap/Math.max(it.w,it.h));
+      S.W=Math.max(2,Math.round(it.w*sc)); S.H=Math.max(2,Math.round(it.h*sc)); }
+    imgCv.width=S.W; imgCv.height=S.H; fillBase(it);
     if(glOK){ sizeTargets(S.W,S.H); upload(tex.img,imgCv); }
     fitCanvas();
   }
@@ -2776,7 +2827,7 @@ async function update(level){
     S.layout=null;
     if(it.graph&&it.graph.nodes.length&&elk){
       try{ await document.fonts.load(fontStr(32),'Ag09'); }catch(e){}
-      const L=await runLayout(it.graph,it.w/it.h); if(id!==runId) return; S.layout=L; }
+      const L=await runLayout(it.graph,S.W/S.H); if(id!==runId) return; S.layout=L; }
     renderLayoutInfo(); renderLegend();
   }
   if(level<=3){ computeFields(); wfTile(true); }
@@ -2853,6 +2904,7 @@ function syncControls(){
   $('#modehint').textContent=MODEHINT[O.mode];
   $('#play').textContent=S.playing?'pause (space)':'play (space)';
   $('#play').hidden=!(O.mode==='ripple'||O.mode==='flow');   // transport lives in the dock, and only when something moves
+  syncCanvas();
   if(S.items) { renderSources(); renderSummaries(); }
 }
 $$('[data-opt]').forEach(el=>{
@@ -2878,6 +2930,7 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='['){ stepPreset(-1); }
   else if(e.key===']'){ stepPreset(1); }
   else if(e.key==='l'||e.key==='L'){ setLibOpen($('#lib').classList.contains('collapsed')); }
+  else if(e.key==='p'||e.key==='P'){ setPinEdit(!S.pinEdit); }
   else if(e.key==='o'||e.key==='O'){ if(O.overlay>0){ S.lastOverlay=O.overlay; O.overlay=0; } else O.overlay=S.lastOverlay||0.6; syncControls(); S.dirty=true; }
 });
 
@@ -2977,12 +3030,22 @@ function renderSaveInfo(){
   $('#saveres').textContent=S.cur?`${S.W}×${S.H}`:'';
   renderRecInfo();
 }
+/* the canvas to save: the result, plus the points drawn on top when they are shown and the box is ticked */
+const pinsOnSave=()=>O.savePins&&S.pinEdit&&S.pins.pts.length>0;
+function withPins(){
+  if(!pinsOnSave()) return cv;
+  const c=document.createElement('canvas'); c.width=cv.width; c.height=cv.height;
+  const x=c.getContext('2d'); x.drawImage(cv,0,0);
+  const shown=pinCv.clientWidth||Math.min(cv.width,900);
+  pinPaint(x,c.width,c.height,Math.max(1,c.width/shown),false);
+  return c;
+}
 async function canvasBlob(view,fmt){
   // the frame on screen: the record preview's animated frame while it plays, otherwise the current time and view
   const data=DATA_VIEWS.has(view), base=S.preview&&S.shown?S.shown:{time:S.time};
   render({...base, view, overlay: O.saveOverlay?(S.preview&&S.shown?base.overlay:O.overlay):0});
   const type=data?'image/png':FMT_MIME[fmt];
-  const blob=await new Promise(r=>cv.toBlob(r,type,O.quality));
+  const blob=await new Promise(r=>withPins().toBlob(r,type,O.quality));
   S.dirty=true;   // restore the on-screen view
   return blob;
 }
@@ -3262,7 +3325,7 @@ $('#tokens').addEventListener('click',e=>{
   O.fname=inp.value; inp.focus(); inp.setSelectionRange(s+b.dataset.tok.length,s+b.dataset.tok.length);
   syncControls(); rememberSave();
 });
-['fname','project','fmt','quality','saveOverlay','saveSession'].forEach(id=>$('#'+id).addEventListener('change',rememberSave));
+['fname','project','fmt','quality','saveOverlay','savePins','saveSession'].forEach(id=>$('#'+id).addEventListener('change',rememberSave));
 /* ---------- QuickTime .mov with PNG frames: lossless video that After Effects, Premiere,
    Resolve and ffmpeg read natively. Layout: ftyp · wide · mdat (frames) · moov ---------- */
 function makeMov(frames,W,H,fps){
@@ -3458,7 +3521,7 @@ async function record(){
       for(let i=0;i<N;i++){
         if(S.recCancel) break;
         render(frameParams(i/N,plan,t0));
-        const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+        const blob=await new Promise(r=>withPins().toBlob(r,'image/png'));
         if(i===0) thumb=thumbFromCanvas();
         files.push({name:`${base}_${String(i).padStart(5,'0')}.png`,data:blob});
         recProgress(i+1,N,'Rendering');
@@ -3495,12 +3558,12 @@ async function record(){
       const enc=new VideoEncoder({output:(chunk,meta)=>muxer.addVideoChunk(chunk,meta),error:e=>{encErr=e;}});
       enc.configure(pick.config);
       let src=cv, ev=null;
-      if(W!==S.W||H!==S.H){ ev=document.createElement('canvas'); ev.width=W; ev.height=H; src=ev; }
+      if(W!==S.W||H!==S.H||pinsOnSave()){ ev=document.createElement('canvas'); ev.width=W; ev.height=H; src=ev; }
       const dur=Math.round(1e6/fps), gop=Math.max(1,Math.round(fps));   // a keyframe every second keeps scrubbing in editors smooth
       for(let i=0;i<N;i++){
         if(S.recCancel||encErr) break;
         render(frameParams(i/N,plan,t0));
-        if(ev) ev.getContext('2d').drawImage(cv,0,0);
+        if(ev){ const ex=ev.getContext('2d'); ex.drawImage(cv,0,0,W,H); if(pinsOnSave()) pinPaint(ex,W,H,Math.max(1,W/(pinCv.clientWidth||Math.min(W,900))),false); }
         if(i===0) thumb=thumbFromCanvas();
         const fr=new VideoFrame(src,{timestamp:i*dur,duration:dur});
         const opts={keyFrame:i%gop===0};
@@ -4160,15 +4223,16 @@ const NZ_PALS={bone:['#060606','#5d5852','#e9e3d7'],grey:['#000000','#ffffff'],v
   paper:['#efebe1','#8b867c','#101010'],acid:['#0f0f0f','#60fcae']};
 const NZ_PAL_NAMES={bone:'bone',grey:'grey (good for maps)',verdigris:'verdigris',ember:'ember',uv:'ultraviolet',gilt:'blood and gold',paper:'paper',acid:'acid'};
 const NZ_PATS=['stone','ridges','cells','rings','sigil','moire','static'];
-const NZ_SIZES=['base','1600x900','1920x1080','1080x1920','1024x1024','2048x2048'];
+const NZ_SIZE_RE=/^\d{2,4}x\d{2,4}$/;
 const NZ_BAYER=[0,32,8,40,2,34,10,42,48,16,56,24,50,18,58,26,12,44,4,36,14,46,6,38,60,28,52,20,62,30,54,22,3,35,11,43,1,33,9,41,51,19,59,27,49,17,57,25,15,47,7,39,13,45,5,37,63,31,55,23,61,29,53,21];
 /* the opening noise: purple moiré, ultraviolet */
-const NZ_DEMO={pat:'moire',pal:'uv',scale:0.25,detail:7,warp:0.35,fold:7,contrast:1.55,size:'base',seed:993};   // opening noise: purple moiré
+const NZ_DEMO={cA:'#06020e',cB:'#47208a',cC:'#e2c4ff',pat:'moire',pal:'uv',scale:0.25,detail:7,warp:0.35,fold:7,contrast:1.55,size:'base',seed:993};   // opening noise: purple moiré
 const NZ={...NZ_DEMO};
 function nzAssign(m){
   if(!m||typeof m!=='object') return;
   for(const k in NZ_DEMO) if(typeof m[k]===typeof NZ_DEMO[k]) NZ[k]=m[k];
-  if(!NZ_PATS.includes(NZ.pat)) NZ.pat='stone'; if(!NZ_PALS[NZ.pal]) NZ.pal='bone'; if(!NZ_SIZES.includes(NZ.size)) NZ.size='base';
+  if(!NZ_PATS.includes(NZ.pat)) NZ.pat='stone'; if(!NZ_PALS[NZ.pal]&&NZ.pal!=='custom') NZ.pal='bone'; if(NZ.size!=='base'&&!NZ_SIZE_RE.test(NZ.size)) NZ.size='base';
+  for(const k of ['cA','cB','cC']) if(!/^#[0-9a-f]{6}$/i.test(NZ[k])) NZ[k]=NZ_DEMO[k];
 }
 try{ nzAssign(JSON.parse(localStorage.getItem('wdl-noise')||'null')); }catch(e){}
 const nzHash=(i,j,s)=>{ let n=Math.imul(i,374761393)^Math.imul(j,668265263)^Math.imul(s+1,1442695041); n=Math.imul(n^(n>>>13),1274126177); return ((n^(n>>>16))>>>0)/4294967296; };
@@ -4205,7 +4269,7 @@ function nzMaker(p){
 function nzRender(W,H,p,into){
   const c=into||document.createElement('canvas'); if(c.width!==W) c.width=W; if(c.height!==H) c.height=H;
   const x=c.getContext('2d'), im=x.createImageData(W,H), d=im.data;
-  const f=nzMaker(p), half=Math.min(W,H)/2, stops=(NZ_PALS[p.pal]||NZ_PALS.bone).map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16))), n=stops.length-1;
+  const f=nzMaker(p), half=Math.min(W,H)/2, stops=nzStops(p).map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16))), n=stops.length-1;
   for(let j=0;j<H;j++){ const v=(j-H/2)/half; for(let i=0;i<W;i++){
     let t=f((i-W/2)/half,v); t=0.5+(t-0.5)*p.contrast; t=t<0?0:t>1?1:t;
     if(p.pat==='static') t=t>(NZ_BAYER[((j>>1)&7)*8+((i>>1)&7)]+0.5)/64?1:0;
@@ -4213,6 +4277,7 @@ function nzRender(W,H,p,into){
     d[o]=A[0]+(B[0]-A[0])*r; d[o+1]=A[1]+(B[1]-A[1])*r; d[o+2]=A[2]+(B[2]-A[2])*r; d[o+3]=255; } }
   x.putImageData(im,0,0); return c;
 }
+const nzStops=p=>p.pal==='custom'?[p.cA,p.cB,p.cC]:(NZ_PALS[p.pal]||NZ_PALS.bone);
 const NZ_DEFAULT_SIZE=[1600,900];
 function nzMakeLive(){ const [w,h]=nzLiveSize(); const c=nzRender(w,h,NZ);
   return {name:'live-noise.png',live:true,meta:null,src:c,w,h,thumb:thumbOf(c),noise:{...NZ}}; }
@@ -4220,7 +4285,7 @@ function nzMakeLive(){ const [w,h]=nzLiveSize(); const c=nzRender(w,h,NZ);
 function nzUses(){ const it=S.noiseItem; return {base:!!it&&S.cur===it, map:!!it&&S.mapItem===it}; }
 /* "match the base" follows the base image; when the noise is the base itself it keeps the default size */
 function nzLiveSize(){
-  if(NZ.size!=='base') return NZ.size.split('x').map(Number);
+  const cd=canvasDims(); if(cd) return cd;       // the master canvas wins over everything
   const b=S.cur&&!S.cur.live&&S.cur.w?S.cur:null;
   if(b){ const m=Math.min(1,4096/Math.max(b.w,b.h)); return [Math.round(b.w*m),Math.round(b.h*m)]; }
   // on a phone the opening noise is portrait, shaped like the screen, so the placeholder fills it
@@ -4239,7 +4304,7 @@ function nzLive(fast,size){
   const u=nzUses();
   if(u.base){
     if(resized) schedule(0);
-    else if(S.W>2){ imgCv.getContext('2d').drawImage(it.src,0,0,S.W,S.H); if(glOK) upload(tex.img,imgCv); schedule(O.useQuad&&O.quadSrc==='base'?3:4); }
+    else if(S.W>2){ fillBase(it); if(glOK) upload(tex.img,imgCv); schedule(O.useQuad&&O.quadSrc==='base'?3:4); }
   }
   if(u.map) schedule(3);
   nzPreview();
@@ -4263,19 +4328,32 @@ function nzSyncLink(){ const u=nzUses(); $$('#nzLink button').forEach(b=>b.setAt
 function nzSync(render='full'){
   $$('#nzPat button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===NZ.pat)));
   $$('#nzPal button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===NZ.pal)));
+  $('#nzCols').classList.toggle('on',NZ.pal==='custom');
   for(const k in NZ_SLIDERS){ $(nzId(k)).value=NZ[k]; $(nzId(k)+'O').textContent=(+NZ[k]).toFixed(NZ_SLIDERS[k]); }
-  $('#nzSize').value=NZ.size; $('#nzFoldRow').hidden=NZ.pat!=='sigil';
+  const cs=nzStops(NZ).map(h=>h.toLowerCase()), cm=[cs[0],cs.length>2?cs[1]:nzMix(cs[0],cs[1]),cs[cs.length-1]];
+  ['A','B','C'].forEach((k,i)=>{ const c=$('#nzC'+k), t=$('#nzC'+k+'t'); if(document.activeElement!==t) t.value=cm[i]; c.value=cm[i]; });
+  $('#nzFoldRow').hidden=NZ.pat!=='sigil';
   nzSyncLink();
   try{ localStorage.setItem('wdl-noise',JSON.stringify(NZ)); }catch(e){}
   if(render!=='none') nzQueue(render==='full');
 }
 $('#nzPal').innerHTML=Object.keys(NZ_PALS).map(k=>`<button data-v="${k}" title="${NZ_PAL_NAMES[k]}" aria-label="${NZ_PAL_NAMES[k]}" style="--sw:linear-gradient(90deg,${NZ_PALS[k].join(',')})"></button>`).join('');
 $('#nzPat').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b){ NZ.pat=b.dataset.v; nzSync(); renderLibrary(); } });
-$('#nzPal').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b){ NZ.pal=b.dataset.v; nzSync(); } });
+$('#nzPal').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b){ NZ.pal=b.dataset.v; nzTake(NZ.pal); nzSync(); } });
 for(const k in NZ_SLIDERS){ const el=$(nzId(k));
   el.addEventListener('input',()=>{ NZ[k]=+el.value; nzSync('fast'); });
   el.addEventListener('change',()=>{ NZ[k]=+el.value; nzSync('full'); }); }
-$('#nzSize').addEventListener('change',e=>{ NZ.size=e.target.value; nzSync(); });
+/* picking a swatch loads its colours into the three pickers, so they can be nudged from there */
+const nzMix=(a,b)=>'#'+[1,3,5].map(i=>Math.round((parseInt(a.slice(i,i+2),16)+parseInt(b.slice(i,i+2),16))/2).toString(16).padStart(2,'0')).join('');
+function nzTake(k){ const st=NZ_PALS[k]; NZ.cA=st[0]; NZ.cC=st[st.length-1]; NZ.cB=st.length>2?st[1]:nzMix(st[0],st[st.length-1]); }
+['A','B','C'].forEach(k=>{
+  const c=$('#nzC'+k), t=$('#nzC'+k+'t');
+  const set=v=>{ if(NZ.pal!=='custom'){ if(NZ_PALS[NZ.pal]) nzTake(NZ.pal); NZ.pal='custom'; } NZ['c'+k]=v; };
+  c.addEventListener('input',()=>{ set(c.value); nzSync('fast'); });
+  c.addEventListener('change',()=>{ set(c.value); nzSync(); });
+  t.addEventListener('input',()=>{ let v=t.value.trim(); if(v[0]!=='#') v='#'+v; if(/^#[0-9a-f]{6}$/i.test(v)){ set(v.toLowerCase()); nzSync(); } });
+  t.addEventListener('blur',()=>nzSync('none'));
+});
 const nzRoll=()=>{ NZ.seed=(Math.random()*1e4)|0; nzSync(); };
 $('#nzRoll').addEventListener('click',nzRoll); $('#nzPrev').addEventListener('click',nzRoll);
 /* live in: base / displace. Pressing a lit one takes the noise out again */
@@ -4297,6 +4375,19 @@ $('#nzBake').addEventListener('click',()=>{
 });
 S.noiseItem=nzMakeLive();
 nzSync('none');
+/* canvas controls */
+['W','H'].forEach(k=>{
+  $('#cv'+k).addEventListener('input',()=>{ const v=+$('#cv'+k).value; if(v<64) return; const [w,h]=cvCur(); k==='W'?setCanvas(v,h):setCanvas(w,v); });
+  $('#cv'+k).addEventListener('blur',syncCanvas); });
+$('#cvSwap').addEventListener('click',()=>{ const [w,h]=cvCur(); setCanvas(h,w); });
+$('#cvAspect').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.v==='auto'){ setCanvas(null); return; }
+  const [a,c]=b.dataset.v.split(':').map(Number), [w,h]=cvCur(), L=Math.max(w,h);
+  a>=c?setCanvas(L,L*c/a):setCanvas(L*a/c,L); });
+$('#cvLong').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
+  const [w,h]=cvCur(), k=+b.dataset.v/Math.max(w,h); setCanvas(w*k,h*k); });
+
+syncCanvas();
 
 /* ---------- phone gestures (≤600px) ----------
    swipe the image left/right: next / previous view · press and hold: focus in and out · tap: close an open sheet */
@@ -4348,6 +4439,7 @@ nzSync('none');
     ['.grp[data-grp="save"]','export','choose the size, the name and the shape of what you keep: one view, or the whole set in a zip.'],
     ['.grp[data-grp="rec"]','record','catch the motion, the ripples and waves, and keep it as a video.'],
     ['.grp[data-grp="presets"]','presets','four places to begin. noise: a purple moiré with the logo carved in. twins: the logo moving itself. points: barbed wire, pinned by hand, no second image. comfyui: an image moved by the workflow that made it. tap a circle; yours join them.'],
+    ['.grp[data-grp="canvas"]','canvas','one size for everything. the picture is fitted into it, the noise is drawn at it, the pushes and points are measured in it, and it is what you keep. auto follows the picture.'],
     ['.grp[data-grp="noise"]','noise','a pattern that never stops moving: stone, ridges, cells, rings, sigil, moiré, static. color it, then let it be the base, the push, or both. bake it to keep one still.'],
     ['.pinedit','points','click the picture to drop a pin; click and drag to pull a curve out of it, like the pen in photoshop. drag a pin to move it, drag the little handles to reshape, alt-click or double-click a pin to make it a corner again, click the first pin to close the shape. mirror x or y and everything you do is doubled.'],
     ['.pinchk','points','tick it to show your pins on the result and place new ones. untick to hide the markers; the pins keep pushing until you turn off use points.'],
@@ -4387,7 +4479,7 @@ pinEditEl.innerHTML='<canvas id="pinCv"></canvas>'+
   '<span class="pbsep"></span><button id="pbJoin" aria-pressed="true" title="Join each new point to the last one">join</button><button id="pbCurve" aria-pressed="false" title="Bend the lines into curves (more in the sidebar)">curve</button><button id="pbUndo" title="Undo (Ctrl/⌘ Z)">undo</button><button id="pbClear" title="Remove every point">clear</button><button id="pinDone" class="pbdone" aria-label="Done editing points">done</button></div>'+
   '<span class="pinhint">click: point · click and drag: curve · alt-click a point: corner · shift-click: join · right-click: delete</span>';
 $('#stage').appendChild(pinEditEl);
-const pinChk=document.createElement('label'); pinChk.className='pinchk'; pinChk.title='Show the points and edit them on the result';
+const pinChk=document.createElement('label'); pinChk.className='pinchk'; pinChk.title='Show the points and edit them on the result (P)';
 pinChk.innerHTML='<input type="checkbox" id="pinChk"><span>points</span><b id="pinCount"></b>';
 $('#stage').appendChild(pinChk);
 const pinCv=$('#pinCv'), pinCx=pinCv.getContext('2d');
@@ -4399,9 +4491,13 @@ function pinSize(){   // the editing canvas sits exactly on the result picture
 }
 function pinDraw(){
   if(!S.pinEdit) return;
-  const W=pinCv.width,H=pinCv.height; if(!W||!H) return; const k=W/(pinCv.clientWidth||W), acc='#60fcae';
-  pinCx.clearRect(0,0,W,H); pinCx.setLineDash([]);
-  const sx=S.pinSym==='x'||S.pinSym==='xy', sy=S.pinSym==='y'||S.pinSym==='xy';
+  const W=pinCv.width,H=pinCv.height; if(!W||!H) return;
+  pinCx.clearRect(0,0,W,H); pinPaint(pinCx,W,H,W/(pinCv.clientWidth||W),true);
+}
+/* the points as drawn on the result. edit adds the symmetry guides, the selected point and its handles */
+function pinPaint(pinCx,W,H,k,edit){
+  const acc='#60fcae'; pinCx.setLineDash([]);
+  const sx=edit&&(S.pinSym==='x'||S.pinSym==='xy'), sy=edit&&(S.pinSym==='y'||S.pinSym==='xy');
   pinCx.lineWidth=1*k; pinCx.setLineDash([2*k,4*k]);
   for(const col of ['rgba(0,0,0,.55)',acc]){ pinCx.strokeStyle=col; pinCx.lineDashOffset=col===acc?0:0;
     pinCx.beginPath(); if(sx){ pinCx.moveTo(W/2,0); pinCx.lineTo(W/2,H); } if(sy){ pinCx.moveTo(0,H/2); pinCx.lineTo(W,H/2); } pinCx.stroke(); }
@@ -4409,11 +4505,11 @@ function pinDraw(){
   const P=S.pins;
   for(const [w,col] of [[4*k,'rgba(0,0,0,.6)'],[1.6*k,'#f2f2f2']]){ pinCx.lineWidth=w; pinCx.strokeStyle=col;
     for(const l of P.links){ const g=pinGeom(P,l,W,H,O.pinBend); if(!g) continue; pinCx.beginPath(); pinTrace(pinCx,g); pinCx.stroke(); } }
-  P.pts.forEach(([x,y],i)=>{ const sel=i===S.pinSel, r=(sel?6:4.5)*k;
+  P.pts.forEach(([x,y],i)=>{ const sel=edit&&i===S.pinSel, r=(sel?6:4.5)*k;
     pinCx.beginPath(); pinCx.arc(x*W,y*H,r+1.8*k,0,6.2832); pinCx.fillStyle='rgba(0,0,0,.65)'; pinCx.fill();
     pinCx.beginPath(); pinCx.arc(x*W,y*H,r,0,6.2832); pinCx.fillStyle=sel?acc:'#f2f2f2'; pinCx.fill();
-    if(sel){ pinCx.lineWidth=1.5*k; pinCx.strokeStyle=acc; pinCx.beginPath(); pinCx.arc(x*W,y*H,11*k,0,6.2832); pinCx.stroke(); } });
-  const sp=P.pts[S.pinSel];
+    if(sel&&edit){ pinCx.lineWidth=1.5*k; pinCx.strokeStyle=acc; pinCx.beginPath(); pinCx.arc(x*W,y*H,11*k,0,6.2832); pinCx.stroke(); } });
+  const sp=edit&&P.pts[S.pinSel];
   if(sp&&(sp[2]||sp[3])){   // the pen's handles: drag an end to reshape the curve
     const ex=[1,-1].map(t=>[(sp[0]+t*sp[2])*W,(sp[1]+t*sp[3])*H]);
     pinCx.lineWidth=1.2*k; pinCx.strokeStyle=acc; pinCx.beginPath(); pinCx.moveTo(ex[0][0],ex[0][1]); pinCx.lineTo(ex[1][0],ex[1][1]); pinCx.stroke();
