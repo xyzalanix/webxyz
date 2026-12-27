@@ -1481,8 +1481,6 @@ body.comfy-off .panel .comfy{opacity:.25!important;pointer-events:none}
             <option value="vector">Vector map (R = X, G = Y)</option>
           </select></div>
         <p class="hint" id="maphint"></p>
-        <div class="row"><label for="mapAmt">Amount</label><output data-for="mapAmt"></output>
-          <input type="range" id="mapAmt" data-opt="mapAmt" data-lv="4" min="-2" max="2" step="0.01"></div>
         
         <div class="row"><label for="mapCombine">With the workflow</label>
           <select id="mapCombine" data-opt="mapCombine" data-lv="3">
@@ -1498,10 +1496,6 @@ body.comfy-off .panel .comfy{opacity:.25!important;pointer-events:none}
           <input type="range" id="mapAngle" data-opt="mapAngle" data-lv="4" min="0" max="360" step="1"></div>
         <div class="row" data-mm="seeds"><label for="mapThresh">Threshold</label><output data-for="mapThresh"></output>
           <input type="range" id="mapThresh" data-opt="mapThresh" data-lv="3" min="0.02" max="0.98" step="0.01"></div>
-        <div class="row" data-mm="seeds"><label for="mapFeather">Feather</label><output data-for="mapFeather"></output>
-          <input type="range" id="mapFeather" data-opt="mapFeather" data-lv="4" min="0" max="8" step="0.1"></div>
-        <div class="row" data-mm="seeds"><label for="mapSeedSoft">Soften edges</label><output data-for="mapSeedSoft"></output>
-          <input type="range" id="mapSeedSoft" data-opt="mapSeedSoft" data-lv="3" min="0" max="3" step="0.05"></div>
         <label class="check" data-mm="seeds height mono"><input type="checkbox" id="mapInvert" data-opt="mapInvert" data-lv="3">Invert</label>
         <label class="check" data-mm="height"><input type="checkbox" id="mapRelief" data-opt="mapRelief" data-lv="4">Use it for the relief shading too</label>
               
@@ -1529,8 +1523,6 @@ body.comfy-off .panel .comfy{opacity:.25!important;pointer-events:none}
         <button data-value="swell">Swell</button><button data-value="shear">Shear</button><button data-value="ripple">Ripple</button>
       </div>
       <p class="hint" id="modehint"></p>
-      <div class="row"><label for="strength">Strength</label><output data-for="strength"></output>
-        <input type="range" id="strength" data-opt="strength" data-lv="4" min="0" max="30" step="0.1"></div>
       <div class="row"><label for="reach">Reach</label><output data-for="reach"></output>
         <input type="range" id="reach" data-opt="reach" data-lv="4" min="0.5" max="60" step="0.5"></div>
       <div class="row"><label for="softness">Falloff curve</label><output data-for="softness"></output>
@@ -1781,6 +1773,7 @@ body.comfy-off .panel .comfy{opacity:.25!important;pointer-events:none}
 <script>
 "use strict";
 /* ---------- options ---------- */
+const STRENGTH_MAX=30;
 const DEF = {
   /* the user's tuned startup settings (Oct 12): filled serif tablets, dashed hairline edges, engraved relief, shear */
   collapseReroutes:false, hideBypassed:true, dropNotes:true,
@@ -1790,7 +1783,7 @@ const DEF = {
   labelMode:'short', abbrLen:4, textSize:1.81, font:'tex', fontWeight:'700', tracking:0.04, labelPos:'inside', upper:true,
   labelGap:0.35, textStroke:0.02, labelReach:0.37,
   reliefMode:'engrave', reliefAmt:0.94, bevel:0.6, reliefDepth:1.4, lightAngle:250, groove:0.43, edgeRelief:0.99,
-  mode:'ripple', strength:24.3, reach:42.5, softness:2, wavelength:3, waveWidth:0.16, speed:1,
+  mode:'ripple', strength:30, reach:42.5, softness:2, wavelength:3, waveWidth:0.16, speed:1,
   rStyle:'sine', rDir:'out', rEmit:'all', rCycle:8, rSpread:0.75, rWidth:0.12, rSteps:4, rGloss:0.6, rChirp:0, rNoise:0, rNoiseScale:8, rBoil:1, rChroma:0,
   nodeWt:1, edgeWt:1.4, labelWt:0.75, depthFade:0.1, invert:false, procSize:'1536', canvas:'auto', canvasFit:'cover',
   overlay:0.35, overlayColor:'original', palette:'spectral', cStart:'#2d0b59', cEnd:'#fde68a', cSolid:'#ffffff',
@@ -2713,7 +2706,7 @@ function runJFA(){
 }
 const MODES={swell:0,shear:1,ripple:2,flow:3};
 const METRIC_ID={euclidean:0,manhattan:1,chebyshev:2};
-function coerceRemoved(o){ if(o.mode==='flow') o.mode='ripple'; o.rStyle='sine'; if(OLD_FONTS[o.font]) o.font=OLD_FONTS[o.font]; return o; }
+function coerceRemoved(o){ if(o.mode==='flow') o.mode='ripple'; o.rStyle='sine'; o.strength=STRENGTH_MAX; o.mapAmt=1; o.mapFeather=0; o.mapSeedSoft=0; /* no sliders for these any more */ if(OLD_FONTS[o.font]) o.font=OLD_FONTS[o.font]; return o; }
 /* seeds, jump flood: one pass, settings in O */
 function computeFields(){
   prepMap(); drawSeeds();
@@ -3606,7 +3599,7 @@ const MAPHINT={
 };
 /* ---------- opening screen: the logo displacing blank stone ----------
    Uses its own settings while it plays; on exit, every one the viewer has not touched goes back. */
-const SPLASH={useWorkflow:false,mapMode:'seeds',mapCombine:'replace',mapThresh:0.35,mapAmt:1,mode:'ripple',strength:9,reach:26,softness:1.3,
+const SPLASH={useWorkflow:false,mapMode:'seeds',mapCombine:'replace',mapThresh:0.35,mapAmt:1,mode:'ripple',strength:30,reach:26,softness:1.3,
   wavelength:1.8,speed:0.55,overlay:0,reliefMode:'engrave',reliefAmt:0.9,bevel:0.45,reliefDepth:1.5,lightAngle:250,groove:0.3};
 function startSplash(){
   S.splashPre={}; for(const k in SPLASH){ S.splashPre[k]=O[k]; O[k]=SPLASH[k]; }
