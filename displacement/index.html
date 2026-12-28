@@ -570,18 +570,18 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.35);background-
   body.orbs-on .top>.tabs,body.orbs-on .dock{display:none!important}
 }
 /* C's row: a size down, and frosted light where B's is dark */
-.orbs.dots .orbrow{gap:10px}
+.orbs.dots .orbrow{gap:9px}
 @media (min-width:601px){ .orbs.dots .orbrow{bottom:104px} }   /* clear air above the pause · focus · save line */
-.orbs.dots .orb{width:58px;height:58px;font-size:12px;background:rgba(150,145,170,.42);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 0 14px 3px rgba(8,6,16,.22)}
-.orbs.dots .orb.minor{width:48px;height:48px;font-size:11px}
-.orbs.dots .orb b{font-size:15px}
-.orbs.dots .orb i{font-size:16px}
+.orbs.dots .orb{width:48px;height:48px;font-size:10.5px;background:rgba(150,145,170,.42);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 0 14px 3px rgba(8,6,16,.22)}
+.orbs.dots .orb.minor{width:40px;height:40px;font-size:9.5px}
+.orbs.dots .orb b{font-size:13px}
+.orbs.dots .orb i{font-size:13px}
 .orbs.dots .orb[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--accent),0 0 14px 3px rgba(8,6,16,.22)}
 @media (max-width:600px){
   .orbs.dots .orbrow{gap:6px}
-  .orbs.dots .orb,.orbs.dots .orb.minor{width:46px;height:46px;font-size:10px}
-  .orbs.dots .orb b{font-size:12px}
-  .orbs.dots .orb i{font-size:13px}
+  .orbs.dots .orb,.orbs.dots .orb.minor{width:42px;height:42px;font-size:9px}
+  .orbs.dots .orb b{font-size:11.5px}
+  .orbs.dots .orb i{font-size:12px}
 }
 /* C's readout */
 .hud{position:absolute;z-index:4;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;pointer-events:none;color:#aaa7b3;font-size:12px;text-transform:lowercase;user-select:none;-webkit-user-select:none}
@@ -604,14 +604,14 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.35);background-
 .sidetab.scratch{border-radius:0 100% 0 0;justify-content:flex-start;padding-left:18px}
 .sidetab.points{--at:100%;border-radius:100% 0 0 0;justify-content:flex-end;padding-right:18px}
 .sidetab:hover{filter:brightness(1.18)}
-.sidetab[aria-pressed="true"]{background:#b9b6c2;color:#0a0a0a}
+.sidetab[aria-pressed="true"]{box-shadow:inset 0 0 0 100px #b9b6c2;color:#0a0a0a}   /* a shadow fill, so it can ease in over the gradient */
 .orbs.dots{z-index:8}
 .orbs.dots [data-row=scratch] .orb[aria-pressed="true"]{box-shadow:inset 0 0 0 2px #e9e7ef;color:#fff}
 .orbs.dots [data-row=points] .orb[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent);color:var(--accent)}
 body.ui-c .pinchk,body.ui-c .pinedit .pinbar,body.ui-c .brushedit .pinbar,body.ui-c .pinhint{display:none!important}
 body.intro-open .sidetab,body.intro-open .modeframe{visibility:hidden}
 .app.focus .sidetab,.app.focus .modeframe,.app.focus .orbs,.app.focus .hud,.app.focus .touchc{display:none!important}
-@media (max-width:600px){ .sidetab{width:74px;height:74px;font-size:11px;padding-bottom:12px} .sidetab.scratch{padding-left:10px} .sidetab.points{padding-right:10px} .orbs.dots [data-row] {gap:5px} .orbs.dots [data-row=scratch] .orb{width:44px;height:44px} }
+@media (max-width:600px){ .sidetab{width:74px;height:74px;font-size:11px;padding-bottom:12px} .sidetab.scratch{padding-left:10px} .sidetab.points{padding-right:10px} .orbs.dots [data-row] {gap:5px} .orbs.dots [data-row=scratch] .orb{width:40px;height:40px} }
 /* prototype: tide line (?ui=a) */
 .tide{position:absolute;inset:0;z-index:4;pointer-events:none;color:#f2f2f2;font-size:13px;text-transform:lowercase;text-shadow:0 0 6px #000;user-select:none;-webkit-user-select:none}
 .tide[hidden]{display:none}
@@ -1388,6 +1388,30 @@ body.ui-c .pairfix .slot .tag,body.ui-c .stage::before{font-size:11px!important;
 body.ui-c .pairfix .slot .tag,body.ui-c .stage::before{background:#333!important;color:#e2e2e2!important;text-shadow:none!important;padding:4px 7px 3px!important;width:max-content;min-height:0!important}
 body.ui-c .pairfix .slot .tag{top:0!important;left:0!important}
 body.ui-c .stage::before{top:var(--py,0px)!important;left:var(--px,0px)!important;z-index:9}
+/* ---------- ease: things arrive quickly and leave softly ---------- */
+/* the crosshair, the round readout and the green mask linger a moment after you let go */
+.touchc .hl,.touchc .vl,.touchc .knob{display:block;opacity:0;transition:opacity .7s ease .2s}
+.touchc .knob{display:grid;transform:scale(.92);transition:opacity .7s ease .2s,transform .7s ease .2s}
+.touchc>.mapmask{transition:opacity .7s ease .2s}
+.touchc.dragging .hl,.touchc.dragging .vl,.touchc.dragging .knob{opacity:1;transform:none;transition:opacity .12s ease,transform .18s ease}
+.touchc.dragging>.mapmask,.touchc.tint>.mapmask{transition:opacity .15s ease}
+.orbs .orb{transition:color .25s ease,background-color .25s ease,box-shadow .25s ease,opacity .25s ease}
+/* with a mouse, the circles rest dim until you come to them (dimmed one by one, so their frosting keeps working) */
+@media (hover:hover){
+  .orbs.dots .orbrow:not(:hover):not(:active):not(:has(:focus-visible)) .orb{opacity:.5;transition:opacity .6s ease .25s,color .25s ease,background-color .25s ease,box-shadow .25s ease}
+}
+.sidetab{transition:box-shadow .3s ease,color .3s ease,filter .2s ease}
+.modeframe{transition:box-shadow .4s ease}
+.hud>button,.morebtn{transition:color .2s ease,border-color .2s ease}
+.sidehandle::after{transition:background-color .2s ease}
+/* anything that gets hidden or shown fades; a browser without discrete transitions just switches, as before */
+.touchc,.orbs,.orbrow,.hud,.hud>*,.toast,.note,#modal,body.ui-c .panel .cat,body.ui-c .panel .grp,body.ui-c .panel,body.ui-c .info,body.ui-c .applogo{transition:opacity .3s ease,display .3s allow-discrete}
+.touchc[hidden],.orbs[hidden],.orbs [hidden],.hud[hidden],.hud [hidden],.toast[hidden],.note[hidden],#modal[hidden]{opacity:0;pointer-events:none}
+.orbs [hidden] .orb{pointer-events:none}
+body.ui-c.basic .panel>.cat,body.ui-c.basic .panel .sources>.cat~.cat,body.ui-c.basic .panel .grp:not([data-grp="presets"]){opacity:0}
+@media (min-width:601px){ body.ui-c.side-off .panel,body.ui-c.side-off .info,body.ui-c.side-off .applogo{opacity:0;pointer-events:none} }
+@starting-style{ .touchc,.orbs,.orbrow,.hud,.hud>*,.toast,.note,#modal,body.ui-c .panel .cat,body.ui-c .panel .grp,body.ui-c .panel,body.ui-c .info,body.ui-c .applogo{opacity:0} }
+@media (prefers-reduced-motion:reduce){ .touchc .knob{transform:none} }
 </style>
 </head>
 <body>
@@ -5068,13 +5092,12 @@ function uiTap(o){
 }
 const uiShape=()=>$('#sum-canvas').textContent==='auto'?'auto':($('#cvAspect button[aria-pressed=true]')?.dataset.v||'own');
 
-/* the picture as a control, shared by B and C: sideways is the threshold, up and down the reach, a tap flips it */
+/* the picture as a control, shared by B and C: sideways is the threshold, up and down the reach */
 function touchPicture(m,moved=()=>{}){
   const root=document.createElement('div'); root.className='touchc';
-  root.innerHTML='<i class="hl"></i><i class="vl"></i><div class="knob"><div><b></b><span></span></div></div><div class="say">drag to carve.<span>tap to flip.</span></div>';
+  root.innerHTML='<i class="hl"></i><i class="vl"></i><div class="knob"><div><b></b><span></span></div></div><div class="say">drag to carve.</div>';
   root.prepend(m.mask); $('#stage').appendChild(root);
   const q=c=>root.querySelector(c); let g=null, hold=null;
-  const flip=()=>uiTap('invert');
   const hush=()=>q('.say').classList.add('gone');
   function show(){
     const r=root.getBoundingClientRect(), x=g.px-r.left, y=g.py-r.top;
@@ -5084,7 +5107,7 @@ function touchPicture(m,moved=()=>{}){
     q('.knob span').textContent='↕ reach '+(+O.reach.toFixed(1));
   }
   root.addEventListener('pointerdown',e=>{ if(e.button!==0||e.target.closest('button')) return; e.preventDefault(); try{ root.setPointerCapture(e.pointerId); }catch(_){}
-    g={x:e.clientX,y:e.clientY,px:e.clientX,py:e.clientY,t:e.timeStamp,moved:false,thr:O.mapThresh,reach:O.reach,touch:e.pointerType==='touch'};
+    g={x:e.clientX,y:e.clientY,px:e.clientX,py:e.clientY,moved:false,thr:O.mapThresh,reach:O.reach,touch:e.pointerType==='touch'};
     clearTimeout(hold); if(g.touch&&isNarrow()) hold=setTimeout(()=>{ if(!g||g.moved) return; g=null; hush(); setFocus(true); navigator.vibrate?.(15); toast('hold again to come back'); },450); });
   root.addEventListener('pointermove',e=>{ if(!g) return; g.px=e.clientX; g.py=e.clientY;
     const dx=e.clientX-g.x, dy=e.clientY-g.y;
@@ -5094,9 +5117,9 @@ function touchPicture(m,moved=()=>{}){
     if(px||g.usedX){ g.usedX=true; m.live(g.thr+px/Math.max(220,root.clientWidth*0.8)); }
     if(py||g.usedY){ g.usedY=true; uiSet('reach',Math.max(0.5,Math.min(60,g.reach-py/Math.max(220,root.clientHeight*0.8)*60))); }
     show(); moved(); });
-  const end=(e,cancel)=>{ clearTimeout(hold); if(!g) return; const d=g; g=null; root.classList.remove('dragging');
-    if(d.usedX) m.commit(); else if(!d.moved&&!cancel&&e.timeStamp-d.t<600){ hush(); flip(); } };
-  root.addEventListener('pointerup',e=>end(e)); root.addEventListener('pointercancel',e=>end(e,true));
+  const end=()=>{ clearTimeout(hold); if(!g) return; const d=g; g=null; root.classList.remove('dragging');
+    if(d.usedX) m.commit(); };
+  root.addEventListener('pointerup',end); root.addEventListener('pointercancel',end);
   let waiting=true;
   return {root, sync(){
     onPicture(root); m.read(); if(waiting&&!document.body.classList.contains('intro-open')){ waiting=false; setTimeout(hush,4000); }
@@ -5105,7 +5128,7 @@ function touchPicture(m,moved=()=>{}){
   }};
 }
 
-/* C: no panel. sideways is the threshold, up and down the reach, a tap flips it */
+/* C: no panel. sideways is the threshold, up and down the reach */
 if((new URLSearchParams(location.search).get('ui')||'c')==='c') (()=>{   // the default; ?ui=classic for the old one
   const m=mapHandle(), {root,sync}=touchPicture(m); root.classList.add('under');
   const dots=document.createElement('div'); dots.className='orbs dots';
