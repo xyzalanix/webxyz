@@ -527,6 +527,126 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.35);background-
 .btn{transition:color .15s,border-color .15s,background-color .15s,transform .12s}
 .btn:active:not(:disabled){transform:translateY(1px)}
 .tabs button{transition:color .15s}
+/* prototypes: touch the picture (?ui=c) and orbits (?ui=b) */
+.touchc,.orbs{color:#f2f2f2;text-transform:lowercase;text-shadow:0 0 6px #000;user-select:none;-webkit-user-select:none;font-size:13px}
+.touchc[hidden],.orbs[hidden],.orbs [hidden]{display:none!important}
+.touchc button,.orbs button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-shadow:inherit;text-transform:lowercase;touch-action:none}
+.mapmask{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
+.touchc.dragging>.mapmask,.touchc.tint>.mapmask{opacity:.4}
+.touchc{position:absolute;z-index:3;touch-action:none;cursor:crosshair;overflow:hidden}
+.touchc .hl,.touchc .vl{position:absolute;pointer-events:none;display:none}
+.touchc .hl{left:0;right:0;border-top:2px dotted var(--accent)}
+.touchc .vl{top:0;bottom:0;border-left:2px dotted rgba(255,255,255,.75)}
+.touchc .knob{position:absolute;display:none;width:88px;height:88px;margin:-44px 0 0 -44px;border-radius:50%;place-content:center;text-align:center;pointer-events:none;background:rgba(8,6,16,.75);box-shadow:inset 0 0 0 1px var(--accent),0 0 28px 6px rgba(8,6,16,.6)}
+.touchc .knob b{display:block;font-weight:400;font-size:28px;line-height:1.1;color:var(--accent)}
+.touchc.dragging .hl,.touchc.dragging .vl{display:block}
+.touchc.dragging .knob{display:grid}
+.touchc .say{position:absolute;left:16px;bottom:44px;font-size:25px;line-height:1.2;pointer-events:none;transition:opacity 1.2s}
+.touchc .say span{display:block;opacity:.55}
+.touchc .say.gone{opacity:0}
+.orbs{position:absolute;inset:0;z-index:4;pointer-events:none}
+.touchc.under .say{bottom:auto;top:40px}   /* B's circles have the bottom */
+.orbrow{position:absolute;left:8px;right:8px;bottom:82px;display:flex;justify-content:center;align-items:center;gap:14px}
+.orbs .orb{pointer-events:auto;width:70px;height:70px;border-radius:50%;display:grid;place-content:center;justify-items:center;line-height:1.25;background:rgba(8,6,16,.72);box-shadow:0 0 22px 10px rgba(8,6,16,.55)}
+.orbs .orb b{font-weight:400;font-size:17px}
+.orbs .orb i{font-style:normal;font-size:20px;line-height:1}
+.orbs .orb[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--accent),0 0 22px 10px rgba(8,6,16,.55);color:var(--accent)}
+.orbs .orb.minor{width:58px;height:58px;font-size:12px}
+.orbs .orb[data-scrub]{cursor:ns-resize}
+.orbs .dial{position:relative;width:150px;height:150px}
+.orbs .dial svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.orbs .dial canvas{width:74px;height:46px;object-fit:cover;margin-bottom:8px}
+.orbs .dial em{font-style:normal;color:var(--accent)}
+@media (max-width:600px){
+  .touchc .say{font-size:18px;bottom:10px;left:10px}
+  .touchc.under .say{bottom:auto;top:40px}
+  .orbrow{flex-wrap:wrap;gap:8px 7px;left:4px;right:4px;bottom:calc(52px + env(safe-area-inset-bottom,0px))}
+  .orbs .dialrow{order:-1;flex-basis:100%;display:flex;justify-content:center}
+  .orbs .dial{width:108px;height:108px}
+  .orbs .dial canvas{width:52px;height:32px;margin-bottom:4px}
+  .orbs .orb,.orbs .orb.minor{width:52px;height:52px;font-size:11px;box-shadow:0 0 12px 4px rgba(8,6,16,.55)}
+  .orbs .orb b{font-size:14px}
+  .orbs .dial.orb{width:108px;height:108px;font-size:12px}
+  body.orbs-on .top>.tabs,body.orbs-on .dock{display:none!important}
+}
+/* C's row: a size down, and frosted light where B's is dark */
+.orbs.dots .orbrow{gap:10px}
+@media (min-width:601px){ .orbs.dots .orbrow{bottom:104px} }   /* clear air above the pause · focus · save line */
+.orbs.dots .orb{width:58px;height:58px;font-size:12px;background:rgba(150,145,170,.42);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 0 14px 3px rgba(8,6,16,.22)}
+.orbs.dots .orb.minor{width:48px;height:48px;font-size:11px}
+.orbs.dots .orb b{font-size:15px}
+.orbs.dots .orb i{font-size:16px}
+.orbs.dots .orb[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--accent),0 0 14px 3px rgba(8,6,16,.22)}
+@media (max-width:600px){
+  .orbs.dots .orbrow{gap:6px}
+  .orbs.dots .orb,.orbs.dots .orb.minor{width:46px;height:46px;font-size:10px}
+  .orbs.dots .orb b{font-size:12px}
+  .orbs.dots .orb i{font-size:13px}
+}
+/* C's readout */
+.hud{position:absolute;z-index:4;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;pointer-events:none;color:#aaa7b3;font-size:12px;text-transform:lowercase;user-select:none;-webkit-user-select:none}
+.hud[hidden],.hud [hidden]{display:none!important}
+.hud>*{display:flex;gap:5px;align-items:baseline;padding:2px 0 1px;font:inherit;color:inherit;background:none;border:0;border-bottom:1px dotted transparent;text-transform:lowercase}
+.hud>button{pointer-events:auto;cursor:pointer;border-bottom-color:rgba(170,167,179,.35)}
+.hud>button:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.hud i{font-style:normal;opacity:.6}
+.hud b{font-weight:400}
+@media (max-width:600px){ .hud{display:grid;grid-template-columns:auto auto;justify-content:space-between;align-content:start;gap:7px 0;font-size:11px} .hud>*{flex-direction:column;gap:0;align-items:flex-start;justify-self:start} }
+.touchc.under .say{top:48px}
+@media (max-width:600px){ .hud.row{display:flex;flex-direction:row;justify-content:space-evenly} }
+/* C's modes: the sides open them, the edge colour and the row say which one you are in */
+.modeframe{position:absolute;z-index:7;pointer-events:none;--m:var(--accent);box-shadow:inset 0 0 0 2px var(--m),inset 0 0 26px 2px color-mix(in srgb,var(--m) 45%,transparent)}
+.modeframe.carve{--m:#8d8a96;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--m) 45%,transparent)}
+.modeframe.scratch{--m:#e9e7ef} .modeframe.points{--m:var(--accent)}
+.sidetab{position:absolute;z-index:8;width:108px;height:108px;display:flex;align-items:flex-end;padding:0 0 18px;cursor:pointer;
+  font:inherit;font-size:13px;text-transform:lowercase;color:#f2f0f6;border:0;--m:#8d8a96;--at:0%;
+  background:radial-gradient(100% 100% at var(--at) 100%,color-mix(in srgb,var(--m) 80%,transparent),color-mix(in srgb,var(--m) 30%,rgba(10,8,18,.6)) 60%,rgba(10,8,18,.4))}
+.sidetab.scratch{border-radius:0 100% 0 0;justify-content:flex-start;padding-left:18px}
+.sidetab.points{--at:100%;border-radius:100% 0 0 0;justify-content:flex-end;padding-right:18px}
+.sidetab:hover{filter:brightness(1.18)}
+.sidetab[aria-pressed="true"]{background:#b9b6c2;color:#0a0a0a}
+.orbs.dots{z-index:8}
+.orbs.dots [data-row=scratch] .orb[aria-pressed="true"]{box-shadow:inset 0 0 0 2px #e9e7ef;color:#fff}
+.orbs.dots [data-row=points] .orb[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent);color:var(--accent)}
+body.ui-c .pinchk,body.ui-c .pinedit .pinbar,body.ui-c .brushedit .pinbar,body.ui-c .pinhint{display:none!important}
+body.intro-open .sidetab,body.intro-open .modeframe{visibility:hidden}
+.app.focus .sidetab,.app.focus .modeframe,.app.focus .orbs,.app.focus .hud,.app.focus .touchc{display:none!important}
+@media (max-width:600px){ .sidetab{width:74px;height:74px;font-size:11px;padding-bottom:12px} .sidetab.scratch{padding-left:10px} .sidetab.points{padding-right:10px} .orbs.dots [data-row] {gap:5px} .orbs.dots [data-row=scratch] .orb{width:44px;height:44px} }
+/* prototype: tide line (?ui=a) */
+.tide{position:absolute;inset:0;z-index:4;pointer-events:none;color:#f2f2f2;font-size:13px;text-transform:lowercase;text-shadow:0 0 6px #000;user-select:none;-webkit-user-select:none}
+.tide[hidden]{display:none}
+.tide button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-transform:lowercase;text-shadow:inherit;touch-action:none}
+.tidemask{position:absolute;opacity:0}
+.tide.dragging .tidemask{opacity:.4}
+.tiderail{position:absolute;right:0;top:44px;bottom:74px;width:104px;pointer-events:auto;touch-action:none;cursor:ns-resize;background:linear-gradient(90deg,transparent,rgba(0,0,0,.7) 55%)}
+.tiderail canvas{position:absolute;inset:0;width:100%;height:100%}
+.tideline{position:absolute;left:0;right:0;border-top:2px solid var(--accent)}
+.tideline b{position:absolute;left:-22px;top:-23px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:400;font-size:17px;color:var(--accent);background:rgba(8,6,16,.7);box-shadow:inset 0 0 0 1px var(--accent),0 0 24px 4px rgba(0,0,0,.5)}
+.tideline span{position:absolute;right:calc(100% + 30px);top:-10px;white-space:nowrap}
+.tideinv{position:absolute;right:14px;bottom:14px;pointer-events:auto;display:flex;align-items:center;gap:10px}
+.tideinv i{font-style:normal;font-size:22px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(8,6,16,.7)}
+.tideinv[aria-pressed="true"] i{color:#0a0a0a;background:var(--accent);text-shadow:none}
+.tidewords{position:absolute;left:12px;right:150px;bottom:24px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;align-items:center}
+.tidewords button{pointer-events:auto;opacity:.7;padding:4px 0}
+.tidewords button[aria-pressed="true"]{opacity:1;color:var(--accent)}
+.tidewords button[data-scrub]{cursor:ew-resize}
+.tidewords b{font-weight:400}
+.tidewords em{width:1px;height:12px;background:rgba(255,255,255,.3)}
+.tidewords [hidden]{display:none}
+.tide.small{font-size:12px}
+.tide.small .tiderail{top:30px;bottom:52px;width:76px}
+.tide.small .tideline b{left:-16px;top:-17px;width:32px;height:32px;font-size:13px}
+.tide.small .tideline span,.tide.small .tideinv span{display:none}
+.tide.small .tideinv{right:8px;bottom:8px}
+.tide.small .tideinv i{width:36px;height:36px;font-size:18px}
+.tide.small .tidewords{left:8px;right:52px;bottom:8px;gap:2px 12px;justify-content:flex-start}
+/* phone: the tide line replaces the number pad (swipe still changes views); save moves to the left, clear of the picture */
+@media (max-width:600px){
+  .tide{bottom:calc(46px + env(safe-area-inset-bottom,0px))}
+  body.tide-on .top>.tabs{display:none!important}
+  body.tide-on .dock{left:36px!important;bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+  body.tide-on .tidewords{left:12px!important}
+}
 @media (prefers-reduced-motion:reduce){ .grp>.gb,.intro,.introcard{animation:none!important;transition:none!important} .grp>summary,.popx,.nzpal button{transition:none} }
 
 /* narrow screens: the rail becomes a strip along the bottom and popups rise from it as sheets */
@@ -753,7 +873,7 @@ div.itext{display:flex!important;align-items:center;gap:16px!important;max-width
 
 .introcard{background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-right:0!important}
 /* with no ground of its own, the intro gets the image to itself: the tool's chrome steps aside (about / focus / save stay) */
-body.intro-open .tabs,body.intro-open .pairfix,body.intro-open .lib,body.intro-open .panel,body.intro-open .note{visibility:hidden}
+body.intro-open .tabs,body.intro-open .pairfix,body.intro-open .tide,body.intro-open .touchc,body.intro-open .orbs,body.intro-open .hud,body.intro-open .lib,body.intro-open .panel,body.intro-open .note{visibility:hidden}
 
 /* intro paragraphs: an edge along the bottom only */
 div.itext p:not(.ikick){border-top:0!important;border-bottom:1px dotted #e2e2e2!important}
@@ -1079,6 +1199,19 @@ body.comfy-off .panel .comfy{opacity:.25!important;pointer-events:none}
   .dock{display:block!important}
 }
 
+/* ---------- undo / redo, scratch tool ---------- */
+.topend>.btn:disabled{opacity:.35;cursor:default;color:var(--fg)}
+.brushedit{position:absolute;inset:0;z-index:6;display:none;pointer-events:none}
+.brushedit.on{display:block}
+.brushedit canvas{position:absolute;display:block;cursor:none;touch-action:none;pointer-events:auto}
+.brushedit .pinbar{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 20px)}
+.brushedit label{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--muted)}
+.brushedit input[type=range]{width:72px;margin:0}
+.pinchk.brushchk{right:104px}
+@media (max-width:600px){ .pinchk.brushchk{right:96px}
+  .brushedit .pinbar{left:6px;right:6px;top:auto;bottom:calc(50px + env(safe-area-inset-bottom,0px));max-width:none;justify-content:center;row-gap:8px}
+  body.brush-editing .top>.tabs{display:none!important}
+  body.brush-editing .dock{display:none!important} }
 /* ===== desktop, split screen: top half = base | displace, bottom half = the result ===== */
 @media (min-width:601px){
   .stage{position:fixed!important;left:0;right:0;top:34vh;bottom:0;height:auto!important;z-index:1}
@@ -1212,6 +1345,49 @@ body.comfy-off .panel .comfy{opacity:.25!important;pointer-events:none}
 /* hidden groups stay hidden even in the sidebar; the pause control lives in the dock, and only on desktop */
 .panel .grp[hidden]{display:none!important}
 @media (max-width:600px){ #play{display:none!important} }
+/* presets first; the rest under "advanced settings" */
+body.ui-c.basic .panel>.cat,body.ui-c.basic .panel .sources>.cat~.cat,body.ui-c.basic .panel .grp:not([data-grp="presets"]){display:none!important}
+.morebtn{font:inherit;font-size:13px;text-transform:lowercase;background:none;color:var(--fg);border:0;border-bottom:1px dotted rgba(226,226,226,.5);padding:3px 2px;cursor:pointer;pointer-events:auto;white-space:nowrap}
+.morebtn[aria-expanded="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.morebtn:hover{color:var(--accent)}
+.sidehandle{display:none}
+@media (min-width:601px){
+  .morebtn{display:block;margin:12px 8px 8px}
+  body.ui-c .top>.tabs{left:min(calc(var(--side) + (100vw - var(--side))/2),calc(100vw - 365px))!important}   /* stay clear of undo when the sidebar is wide */
+  .sidehandle{display:block;position:fixed;top:0;bottom:0;left:calc(var(--side) - 7px);width:14px;z-index:11;padding:0;border:0;background:none;cursor:col-resize;touch-action:none}
+  .sidehandle::after{content:'';position:absolute;top:50%;left:5px;width:4px;height:56px;margin-top:-28px;border-radius:2px;background:#8d8a96}
+  .sidehandle:hover::after,.sidehandle:focus-visible::after{background:var(--accent)}
+  body.ui-c.side-off .sidehandle{left:0}
+  body.ui-c.side-off .panel,body.ui-c.side-off .info,body.ui-c.side-off .applogo{display:none!important}
+  body:has(.app.focus) .sidehandle,body.intro-open .sidehandle{display:none}
+}
+@media (max-width:600px){ .morebtn{flex:0 0 auto;align-self:center;margin:0 10px;font-size:14px;text-transform:uppercase;letter-spacing:.06em} body.intro-open .morebtn{display:none} }
+.sidebg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#08080a}
+.sidebg canvas{position:absolute;inset:0;width:100%;height:100%}
+.sidebg::after{content:'';position:absolute;inset:0;background:rgba(8,8,10,.55)}
+body.ui-c .app,body.ui-c .viewer,body.ui-c .stage,body.ui-c .pairfix,body.ui-c .pairfix .slot,body.ui-c .pairfix .slotthumb,body.ui-c .top{background:transparent!important}
+body:has(.app.focus) .sidebg,body.intro-open .sidebg{display:none}
+@media (max-width:600px){ body.ui-c .panel{background:rgba(10,8,18,.66)!important;border-top-color:transparent!important} }
+@media (min-width:601px){
+  .sidebg::after{background:linear-gradient(90deg,rgba(8,8,10,.74),rgba(8,8,10,.62) calc(var(--side) * .7),rgba(8,8,10,.46) calc(var(--side) + 60px))}
+  body.ui-c .panel{background:transparent!important;border-right:0!important}
+  /* nothing behind the logo or the info box any more, so the menu fades out before it reaches them */
+  body.ui-c .panel{--in:calc(var(--side) * 0.215 + 22px);-webkit-mask-image:linear-gradient(transparent var(--in),#000 calc(var(--in) + 18px),#000 calc(100% - 150px),transparent calc(100% - 132px));mask-image:linear-gradient(transparent var(--in),#000 calc(var(--in) + 18px),#000 calc(100% - 150px),transparent calc(100% - 132px))}
+  body.ui-c .panel .grp>.gb{background:transparent!important}
+  body.ui-c .applogo,body.ui-c .info{background:transparent!important;border-right:0!important}
+}
+/* the two source pictures share the result's edges */
+body.ui-c .pairfix .pair{gap:8px!important}
+body.ui-c .pairfix .slotthumb img{inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important}   /* fill the card, so edges, gap and labels line up */
+body.ui-c .pairfix .slot .tag{left:4px!important}
+@media (min-width:601px){ body.ui-c .pairfix{padding-left:var(--pl,4px)!important;padding-right:var(--pr,4px)!important} body.ui-c .stage::before{left:calc(var(--pl,4px) + 4px)} }
+@media (max-width:600px){ body.ui-c .pairfix{padding-left:8px!important;padding-right:8px!important} }
+/* base · displace · result: small spaced capitals, the same voice as PRESETS */
+body.ui-c .pairfix .slot .tag,body.ui-c .stage::before{font-size:11px!important;letter-spacing:.09em!important;text-transform:uppercase!important;line-height:1.2}
+/* the three names as labels: a grey tag only as big as the word, on each box's top left corner */
+body.ui-c .pairfix .slot .tag,body.ui-c .stage::before{background:#333!important;color:#e2e2e2!important;text-shadow:none!important;padding:4px 7px 3px!important;width:max-content;min-height:0!important}
+body.ui-c .pairfix .slot .tag{top:0!important;left:0!important}
+body.ui-c .stage::before{top:var(--py,0px)!important;left:var(--px,0px)!important;z-index:9}
 </style>
 </head>
 <body>
@@ -1238,6 +1414,8 @@ body.comfy-off .panel .comfy{opacity:.25!important;pointer-events:none}
 
       </div>
       <div class="topend">
+        <button class="btn" id="undoBtn" title="Undo (Ctrl/⌘ Z)" disabled>undo</button>
+        <button class="btn" id="redoBtn" title="Redo (Shift + Ctrl/⌘ Z)" disabled>redo</button>
         <button class="btn" id="saveTopBar" title="Save the current view with your export settings (S, or Ctrl/⌘+S)">save</button>
       <div class="outbar" aria-label="Output">
     <details class="grp" data-grp="save">
@@ -1502,7 +1680,7 @@ body.comfy-off .panel .comfy{opacity:.25!important;pointer-events:none}
         </div>
     </div></details>
     <details class="grp" data-grp="points"><summary><span class="gt">Points</span><span class="gs" id="sum-points"></span></summary><div class="gb">
-      <p class="hint">Pin your own displacement. Tick “points” at the top of the result, then click the picture to drop points. Mirror, join, curve and undo are in the toolbar that appears there.</p>
+      <p class="hint">Pin your own displacement. Tap “points” in the corner of the result, then click the picture to drop points. Mirror, join, curve and undo are in the row that appears there.</p>
       <label class="check"><input type="checkbox" id="usePins" data-opt="usePins" data-lv="3">Use points</label>
       <div class="row"><label for="pinSize">Dent size</label><output data-for="pinSize"></output>
         <input type="range" id="pinSize" data-opt="pinSize" data-lv="3" min="0.3" max="8" step="0.1"></div>
@@ -1792,7 +1970,7 @@ const DEF = {
   useQuad:false, quadSrc:'base', quadDetail:0.55, quadDepth:7, quadDraw:'lines', quadLineW:0.3, quadTaper:0.6, quadDot:0.35, quadAmt:1, quadCalm:1, quadLib:'mosaic',
   mapMode:'seeds', mapCombine:'add', mapFit:'cover', mapAmt:1, mapSoft:0.4, mapAngle:45, mapThresh:0.5, mapFeather:0, mapSeedSoft:0, mapInvert:false, mapRelief:true,
   distMetric:'euclidean',
-  usePins:false, pinSize:1.4, pinLine:0.3, pinAmt:1, pinBend:0,
+  scar:0.6, usePins:false, pinSize:1.4, pinLine:0.3, pinAmt:1, pinBend:0,
   fname:'{name}_{view}_{date}_{time}', savePins:true, project:'tablet', fmt:'png', quality:0.92, saveOverlay:true, saveSession:'used',
   recFmt:'mov', recQ:'max', recDur:6, recFps:'30', anTime:true, anLight:true, anStrength:false, anOverlay:false, anLoop:true
 };
@@ -1890,7 +2068,7 @@ const MODEHINT = {
   ripple:'Rings at fixed distance steps from the graph, animated outward.',
   flow:'A pulse travels through the graph in execution order: loaders first, outputs last.'
 };
-const S = {pins:{pts:[],links:[]}, pinSel:-1, pinSym:'off', pinChain:true, pinEdit:false, pinHist:[], items:[], cur:null, layout:null, geom:null, view:0, playing:true, time:0, dirty:true, typeW:{}, W:1, H:1};
+const S = {pins:{pts:[],links:[]}, pinSel:-1, pinSym:'off', pinChain:true, pinEdit:false, strokes:[], brushEdit:false, brush:{tool:'brush',size:1}, items:[], cur:null, layout:null, geom:null, view:0, playing:true, time:0, dirty:true, typeW:{}, W:1, H:1};
 
 /* ---------- metadata extraction ---------- */
 const latin1 = u8 => new TextDecoder('latin1').decode(u8);
@@ -2286,9 +2464,9 @@ function drawSeeds(){
   if(S.mapImg&&O.mapMode==='seeds'&&O.mapCombine==='replace') seedCtx.clearRect(0,0,S.W,S.H);
   S.quadSeeds=addQuadSeeds();
   S.mapSeeds=addMapSeeds();
-  if(O.usePins&&S.pins.pts.length){   // keep a copy without the points: the displace tile shows the workflow alone
+  if((O.usePins&&S.pins.pts.length)||strokesNow().length){   // keep a copy without the points: the displace tile shows the workflow alone
     seedBaseCv.width=S.W; seedBaseCv.height=S.H; const x=seedBaseCv.getContext('2d'); x.clearRect(0,0,S.W,S.H); x.drawImage(seedCv,0,0); }
-  S.pinSeeds=addPinSeeds();
+  S.pinSeeds=addPinSeeds()+addStrokeSeeds();
 }
 /* the quadtree as a library image: mosaic, cells shaded by depth, or split lines */
 function makeQuadImage(it){
@@ -2709,6 +2887,7 @@ const METRIC_ID={euclidean:0,manhattan:1,chebyshev:2};
 function coerceRemoved(o){ if(o.mode==='flow') o.mode='ripple'; o.rStyle='sine'; o.strength=STRENGTH_MAX; o.mapAmt=1; o.mapFeather=0; o.mapSeedSoft=0; /* no sliders for these any more */ if(OLD_FONTS[o.font]) o.font=OLD_FONTS[o.font]; return o; }
 /* seeds, jump flood: one pass, settings in O */
 function computeFields(){
+  if(S.cur&&S.scarKey!==scarKey()){ fillBase(S.cur); if(glOK) upload(tex.img,imgCv); }   // strokes are cut into the picture itself
   prepMap(); drawSeeds();
   if(glOK){ upload(tex.map,mapCv); upload(tex.seed,seedCv); runJFA(); }
 }
@@ -2781,9 +2960,11 @@ function canvasDims(){ const m=/^(\d+)x(\d+)$/.exec(O.canvas||''); if(!m) return
 /* draws the base item into the processing canvas. on a master canvas it is cover / contain / stretch */
 function fillBase(it){
   const x=imgCv.getContext('2d'), W=S.W, H=S.H;
-  if(!canvasDims()||O.canvasFit==='stretch'){ x.drawImage(it.src,0,0,W,H); return; }
-  const k=(O.canvasFit==='contain'?Math.min:Math.max)(W/it.w,H/it.h), dw=it.w*k, dh=it.h*k;
-  x.fillStyle='#000'; x.fillRect(0,0,W,H); x.drawImage(it.src,(W-dw)/2,(H-dh)/2,dw,dh);
+  x.clearRect(0,0,W,H);
+  if(!canvasDims()||O.canvasFit==='stretch') x.drawImage(it.src,0,0,W,H);
+  else { const k=(O.canvasFit==='contain'?Math.min:Math.max)(W/it.w,H/it.h), dw=it.w*k, dh=it.h*k;
+    x.fillStyle='#000'; x.fillRect(0,0,W,H); x.drawImage(it.src,(W-dw)/2,(H-dh)/2,dw,dh); }
+  drawScars(x);
 }
 const gcd=(a,b)=>b?gcd(b,a%b):a;
 function syncCanvas(){
@@ -2824,7 +3005,7 @@ async function update(level){
     renderLayoutInfo(); renderLegend();
   }
   if(level<=3){ computeFields(); wfTile(true); }
-  S.dirty=true; renderMeta(); renderNote(); renderSaveInfo(); syncComfy();
+  S.dirty=true; renderMeta(); renderNote(); renderSaveInfo(); syncComfy(); window.tideRefresh?.();
 }
 const debounced={}; function schedule(level){ clearTimeout(debounced.t); debounced.lv=Math.min(debounced.lv??9,level);
   if(level>=4){ S.dirty=true; return; }
@@ -2899,6 +3080,7 @@ function syncControls(){
   $('#play').hidden=!(O.mode==='ripple'||O.mode==='flow');   // transport lives in the dock, and only when something moves
   syncCanvas();
   if(S.items) { renderSources(); renderSummaries(); }
+  window.tideRefresh?.();
 }
 $$('[data-opt]').forEach(el=>{
   const k=el.dataset.opt, lv=+el.dataset.lv;
@@ -2911,7 +3093,7 @@ $$('[data-opt]').forEach(el=>{
 $('#play').addEventListener('click',()=>{ S.playing=!S.playing; syncControls(); });
 $('#tabs').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) setView(+b.dataset.view); });
 const VIEWS_SHOWN=[0,3,4,5,6,7];   // original and seeds are gone from the tabs; their numbers stay inside for saved files
-function setView(v){ if(!VIEWS_SHOWN.includes(v)) v=0; S.view=v; $$('#tabs button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.view===v))); S.dirty=true; renderSaveInfo(); }
+function setView(v){ if(!VIEWS_SHOWN.includes(v)) v=0; S.view=v; $$('#tabs button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.view===v))); S.dirty=true; renderSaveInfo(); window.tideRefresh?.(); }
 document.addEventListener('keydown',e=>{
   if((e.metaKey||e.ctrlKey)&&!e.altKey&&(e.key==='s'||e.key==='S')){ e.preventDefault(); saveView(); return; }
   if(e.target.closest('input,select,textarea')||e.metaKey||e.ctrlKey||e.altKey) return;
@@ -2924,6 +3106,7 @@ document.addEventListener('keydown',e=>{
   else if(e.key===']'){ stepPreset(1); }
   else if(e.key==='l'||e.key==='L'){ setLibOpen($('#lib').classList.contains('collapsed')); }
   else if(e.key==='p'||e.key==='P'){ setPinEdit(!S.pinEdit); }
+  else if(e.key==='b'||e.key==='B'){ setBrushEdit(!S.brushEdit); }
   else if(e.key==='o'||e.key==='O'){ if(O.overlay>0){ S.lastOverlay=O.overlay; O.overlay=0; } else O.overlay=S.lastOverlay||0.6; syncControls(); S.dirty=true; }
 });
 
@@ -3990,10 +4173,10 @@ function lookNow(){
   const settings={}; for(const k of Object.keys(DEF)) if(!SAVE_KEYS.includes(k)) settings[k]=O[k];
   return {settings,typeW:{...(S.typeW||{})},view:S.view,playing:!!S.playing,time:S.time,
     noise:{...NZ},noiseBase:!!S.noiseItem&&S.cur===S.noiseItem,
-    mapName:S.mapItem?.name||null, pins:pinsCopy()};
+    mapName:S.mapItem?.name||null, pins:pinsCopy(), strokes:S.strokes.slice()};
 }
 /* presets saved before noise travelled with them carry the shorter signature; withNoise=false rebuilds that one */
-const lookSig=(l,withNoise=true)=>JSON.stringify([l.settings,l.typeW,l.mapName??null,l.pins?.pts?.length?l.pins:null,l.view??null,...(withNoise&&l.noise?[l.noise,!!l.noiseBase]:[])]);
+const lookSig=(l,withNoise=true)=>JSON.stringify([l.settings,l.typeW,l.mapName??null,l.pins?.pts?.length?l.pins:null,l.view??null,...(l.strokes?.length?[l.strokes]:[]),...(withNoise&&l.noise?[l.noise,!!l.noiseBase]:[])]);
 const lookEdited=(p,now)=>lookSig(now)!==p.sig&&(!!p.noise||lookSig(now,false)!==p.sig);
 function applyLook(look,{keepMaps=false}={}){
   endSplash();
@@ -4003,7 +4186,7 @@ function applyLook(look,{keepMaps=false}={}){
     set={...set,...(L.opts||{})}; if(!look.mapName&&L.mapName) look={...look,mapName:L.mapName}; }
   for(const k of Object.keys(DEF)) if(!SAVE_KEYS.includes(k)&&k in set&&typeof set[k]===typeof DEF[k]) O[k]=set[k];
   coerceRemoved(O); S.typeW={...(look.typeW||{})};
-  S.pins=pinsCopy(look.pins); S.pinSel=-1; S.penStart=-1; S.pinHist=[]; pinDraw(); if(typeof pinCount==='function') pinCount();
+  S.pins=pinsCopy(look.pins); S.pinSel=-1; S.penStart=-1; S.strokes=Array.isArray(look.strokes)?look.strokes.slice():[]; pinDraw(); if(typeof pinCount==='function') pinCount();
   // maps are content: a preset swaps one in by name, never takes one away
   const found=look.mapItem||(look.mapName?S.items.find(i=>i.name===look.mapName&&!i.loading&&!i.broken):null);
   if(keepMaps) S.mapItem=look.mapItem||S.mapItem;
@@ -4388,7 +4571,7 @@ syncCanvas();
   const stage=$('#stage'); let t0=null, hold=null;
   const cancelHold=()=>{ clearTimeout(hold); hold=null; };
   const phone=()=>isNarrow();
-  const onUi=e=>e.target.closest('.panel,.pairfix,.top,.dock,.note,.pinedit,.pinchk');
+  const onUi=e=>e.target.closest('.panel,.pairfix,.top,.dock,.note,.pinedit,.pinchk,.brushedit,.brushchk,.tide,.touchc,.orbs,.hud,.sidetab');
   stage.addEventListener('touchstart',e=>{ if(!phone()||onUi(e)||e.touches.length!==1) { t0=null; return; } const t=e.touches[0]; t0={x:t.clientX,y:t.clientY,time:Date.now()};
     cancelHold(); hold=setTimeout(()=>{ hold=null; t0=null; const on=!$('.app').classList.contains('focus'); setFocus(on); navigator.vibrate?.(15); if(on) toast('hold again to come back'); },450); },{passive:true});
   stage.addEventListener('touchmove',e=>{ if(!t0) return; const t=e.touches[0]; if(Math.hypot(t.clientX-t0.x,t.clientY-t0.y)>10) cancelHold(); },{passive:true});
@@ -4399,7 +4582,7 @@ syncCanvas();
     if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5&&dt<600){ { const k=VIEWS_SHOWN.indexOf(S.view); setView(VIEWS_SHOWN[(k+(dx<0?1:-1)+VIEWS_SHOWN.length)%VIEWS_SHOWN.length]); } return; }
     if(Math.abs(dx)<12&&Math.abs(dy)<12) closePopups();
   });
-  if(phone()) setTimeout(()=>toast('swipe to change view · hold for focus'),2500);
+  if(phone()) setTimeout(()=>toast(document.body.classList.contains('ui-c')?'drag to carve · hold for focus':'swipe to change view · hold for focus'),2500);
   // the view numbers hide while a sheet is up, so the sheet has the room
   const panel=$('.panel'); let held=null;
   new MutationObserver(()=>{
@@ -4435,6 +4618,8 @@ syncCanvas();
     ['.grp[data-grp="canvas"]','canvas','one size for everything. the picture is fitted into it, the noise is drawn at it, the pushes and points are measured in it, and it is what you keep. auto follows the picture.'],
     ['.grp[data-grp="noise"]','noise','a pattern that never stops moving: stone, ridges, cells, rings, sigil, moiré, static. color it, then let it be the base, the push, or both. bake it to keep one still.'],
     ['.pinedit','points','click the picture to drop a pin; click and drag to pull a curve out of it, like the pen in photoshop. drag a pin to move it, drag the little handles to reshape, alt-click or double-click a pin to make it a corner again, click the first pin to close the shape. mirror x or y and everything you do is doubled.'],
+    ['.brushedit,.brushchk','scratch','drag across the picture to cut into it. needle is one fine line, brush a dry bundle of bristles, claw four gashes. slow or hard strokes come out fuller, fast ones break up. cut sets how much of the wound you see. b turns it on and off.'],
+    ['#undoBtn,#redoBtn','undo','takes back the last change, whatever it was: a slider, an image, a point, a stroke. ctrl or ⌘ z, and shift to bring it back.'],
     ['.pinchk','points','tick it to show your pins on the result and place new ones. untick to hide the markers; the pins keep pushing until you turn off use points.'],
     ['.grp[data-grp="wfsrc"]','workflow','the comfyui workflow saved inside an image, read as shapes. tick it to let nodes and links push; the weights say how hard each part pushes.'],
     ['.grp[data-grp="quad"]','quadtree','the image split into cells where it is busy, and flooded from the splits. big images, fine detail.'],
@@ -4509,7 +4694,7 @@ function pinPaint(pinCx,W,H,k,edit){
     for(const q of ex){ pinCx.fillStyle='#0a0a0a'; pinCx.fillRect(q[0]-4*k,q[1]-4*k,8*k,8*k); pinCx.strokeRect(q[0]-4*k,q[1]-4*k,8*k,8*k); }
   }
 }
-function pinSnap(){ S.pinHist.push(JSON.stringify(pinsCopy())); if(S.pinHist.length>60) S.pinHist.shift(); }
+function pinSnap(){ HIST.record(); }
 function pinCurveBtn(){ const b=$('#pbCurve'); if(b) b.setAttribute('aria-pressed',String(!!O.pinBend)); }
 function pinCount(){ const n=S.pins.pts.length; const el=$('#pinCount'); if(el) el.textContent=n?String(n):''; }
 function pinsChanged(){
@@ -4546,7 +4731,7 @@ function pinToggleLink(a,b){
     const at=pinLinkHas(i,j); if(have&&at>=0) S.pins.links.splice(at,1); else if(!have&&at<0) S.pins.links.push([i,j]); }
   pinsChanged();
 }
-function pinUndo(){ const h=S.pinHist.pop(); if(!h) return; S.pins=JSON.parse(h); S.pinSel=-1; S.penStart=-1; pinsChanged(); }
+
 let pinDrag=null;
 function pinHandleHit(e){   // a handle end of the selected point
   const p=S.pins.pts[S.pinSel]; if(!p||!(p[2]||p[3])) return 0;
@@ -4597,9 +4782,9 @@ pinCv.addEventListener('contextmenu',e=>{ e.preventDefault(); const {hit}=pinHit
 document.addEventListener('keydown',e=>{
   if(!S.pinEdit||e.target.closest('input,select,textarea')) return;
   if((e.key==='Delete'||e.key==='Backspace')&&S.pinSel>=0){ e.preventDefault(); pinDelete(S.pinSel); }
-  else if((e.metaKey||e.ctrlKey)&&(e.key==='z'||e.key==='Z')){ e.preventDefault(); e.stopImmediatePropagation(); pinUndo(); }
 },true);
 function setPinEdit(on){
+  if(on&&S.brushEdit) setBrushEdit(false);
   S.pinEdit=on; pinEditEl.classList.toggle('on',on); document.body.classList.toggle('pin-editing',on); $('#pinChk').checked=on;
   if(on){ pinSize(); S.pinSel=-1; } 
 }
@@ -4611,7 +4796,7 @@ function setPinSym(v){
 function setPinChain(on){ S.pinChain=on; $('#pbJoin').setAttribute('aria-pressed',String(on)); }
 $('#pinChk').addEventListener('change',e=>setPinEdit(e.target.checked));
 $('#pinDone').addEventListener('click',()=>setPinEdit(false));
-$('#pbUndo').addEventListener('click',pinUndo);
+$('#pbUndo').addEventListener('click',()=>HIST.undo());
 const pinClear=()=>{ if(!S.pins.pts.length) return; pinSnap(); S.pins={pts:[],links:[]}; S.pinSel=-1; pinsChanged(); };
 $('#pbClear').addEventListener('click',pinClear);
 $$('.pinbar [data-sym]').forEach(b=>b.addEventListener('click',()=>{ const x=S.pinSym==='x'||S.pinSym==='xy', y=S.pinSym==='y'||S.pinSym==='xy', t=b.dataset.sym;
@@ -4620,6 +4805,178 @@ setPinSym('off');
 $('#pbJoin').addEventListener('click',()=>setPinChain(!S.pinChain));
 $('#pbCurve').addEventListener('click',()=>{ O.pinBend=O.pinBend?0:0.4; syncControls(); schedule(3); pinDraw(); });
 new ResizeObserver(()=>{ if(S.pinEdit) pinSize(); }).observe($('#stage'));
+
+/* ---------- scratches: strokes cut into the picture ----------
+   A stroke is its path (0..1 on the picture, with pressure), a tool, a size and a seed. It is drawn as ragged ribbons,
+   one per bristle, so it stays sharp at any canvas size. The ribbons mark the picture and are seeds that push it. */
+const BRUSHES={needle:{r:0.006,n:3,w:1.5,dry:0.12,wander:0.5},brush:{r:0.034,n:34,w:1.25,dry:0.34,wander:0.12},claw:{r:0.042,n:4,w:5.5,dry:0.1,wander:0.16}};
+const scarCache=new WeakMap(); let strokeId=0;
+const strokesNow=()=>S.live?S.strokes.concat(S.live):S.strokes;
+const strokeTag=t=>(t.id||(t.id='s'+(++strokeId)+'-'+t.seed))+':'+t.pts.length;
+const scarKey=()=>{ const l=strokesNow(); return l.length?[S.W,S.H,O.scar,...l.map(strokeTag)].join('|'):''; };
+const hash1=(i,s)=>{ let n=Math.imul(i|0,374761393)^Math.imul(s|0,668265263); n=Math.imul(n^(n>>>13),1274126177); return ((n^(n>>>16))>>>0)/4294967296; };
+const noise1=(x,s)=>{ const i=Math.floor(x), f=x-i, u=f*f*(3-2*f); return hash1(i,s)*(1-u)+hash1(i+1,s)*u; };
+function strokePath(t,W,H){
+  const key=W+'x'+H+':'+t.pts.length, had=scarCache.get(t); if(had&&had.key===key) return had.path;
+  const path=new Path2D(), B=BRUSHES[t.tool]||BRUSHES.brush, minS=Math.min(W,H), R=B.r*t.size*minS, unit=minS/900;
+  let raw=t.pts.map(p=>[p[0]*W,p[1]*H,p[2]]);
+  for(let q=0;q<2;q++) raw=raw.map((p,i)=>i&&i<raw.length-1?[0,1,2].map(k=>(raw[i-1][k]+2*p[k]+raw[i+1][k])/4):p);
+  const step=Math.max(2,Math.min(8*unit,R/4)), pts=[]; let len=0;
+  for(let i=1;i<raw.length;i++){
+    const a=raw[i-1], b=raw[i], d=Math.hypot(b[0]-a[0],b[1]-a[1]); if(!d) continue;
+    for(let k=pts.length?1:0;k<=Math.ceil(d/step);k++){ const f=k/Math.ceil(d/step); pts.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f,len+d*f]); }
+    len+=d;
+  }
+  if(pts.length>1&&len>3){
+    const nrm=pts.map((p,i)=>{ const a=pts[Math.max(0,i-3)], b=pts[Math.min(pts.length-1,i+3)], dx=b[0]-a[0], dy=b[1]-a[1], d=Math.hypot(dx,dy)||1; return [-dy/d,dx/d]; });
+    for(let n=0;n<B.n;n++){
+      const s=t.seed*31+n*977;
+      const at=t.tool==='claw'?(n/(B.n-1)*2-1)*0.9+(hash1(1,s)-0.5)*0.2:(hash1(1,s)+hash1(2,s)-1);
+      const thick=B.w*unit*Math.sqrt(t.size)*(0.35+hash1(3,s)**2*(t.tool==='brush'?2.4:1));
+      const from=hash1(4,s)*Math.min(0.2,R*1.5/len), to=1-hash1(5,s)*Math.min(0.35,R*3/len);
+      let L=[],Rr=[];
+      const flush=()=>{ if(L.length>1){ path.moveTo(L[0][0],L[0][1]); for(let i=1;i<L.length;i++) path.lineTo(L[i][0],L[i][1]); for(let i=Rr.length-1;i>=0;i--) path.lineTo(Rr[i][0],Rr[i][1]); path.closePath(); } L=[]; Rr=[]; };
+      pts.forEach((p,i)=>{
+        const f=p[3]/len, env=Math.min(1,(f-from)/0.06,(to-f)/0.22);
+        const dry=B.dry*(0.45+1.1*f)*(1.35-p[2]*0.7);                       // runs out of paint towards the tail, and when light
+        if(env<=0||noise1(p[3]/(14*unit+R*0.7),s)<dry){ flush(); return; }
+        const off=at*R*(0.65+0.45*p[2])+(noise1(p[3]/(22*unit+R),s+1)-0.5)*R*B.wander*2+(noise1(p[3]/(4*unit),s+2)-0.5)*1.6*unit;
+        const hw=Math.max(0.3,thick*env*(0.4+p[2]*0.8)*(0.7+0.6*noise1(p[3]/(9*unit),s+3))/2);
+        const [nx,ny]=nrm[i], cx=p[0]+nx*off, cy=p[1]+ny*off;
+        L.push([cx+nx*hw,cy+ny*hw]); Rr.push([cx-nx*hw,cy-ny*hw]);
+      });
+      flush();
+    }
+  }
+  scarCache.set(t,{key,path}); return path;
+}
+/* what you see of the wound: a shadowed wall, a lit wall, and the bottom of the cut */
+function drawScars(x){
+  S.scarKey=scarKey();
+  const list=strokesNow(); if(!list.length||!(O.scar>0)) return;
+  const W=S.W,H=S.H, d=Math.max(1,Math.min(W,H)*0.0022), a=O.lightAngle*Math.PI/180, dx=Math.cos(a)*d, dy=-Math.sin(a)*d;
+  x.save(); x.globalAlpha=O.scar;
+  for(const t of list){ const path=strokePath(t,W,H);
+    for(const [ox,oy,c] of [[dx,dy,'rgba(0,0,0,.75)'],[-dx,-dy,'rgba(255,255,255,.95)'],[0,0,'rgba(24,18,16,.6)']]){ x.setTransform(1,0,0,1,ox,oy); x.fillStyle=c; x.fill(path); } }
+  x.restore();
+}
+function addStrokeSeeds(){
+  const list=strokesNow(); if(!list.length) return 0;
+  const ctx=seedCtx; ctx.save(); ctx.fillStyle=ctx.strokeStyle='rgb(240,200,192)'; ctx.lineWidth=1.1; ctx.lineJoin='round';
+  for(const t of list){ const path=strokePath(t,S.W,S.H); ctx.fill(path); ctx.stroke(path); }
+  ctx.restore(); return list.length;
+}
+/* ---------- undo / redo, for everything ----------
+   After each action the whole look is compared with the last one kept; if it differs, the last one goes on the stack. */
+const HIST=(()=>{
+  const past=[], next=[], ids=new WeakMap(); let last=null, n=0, down=false;
+  const idOf=o=>o?(ids.has(o)?ids.get(o):(ids.set(o,++n),n)):0;
+  const snap=()=>{
+    const l=lookNow(), c={settings:l.settings,typeW:l.typeW,noise:l.noise,pins:l.pins,strokes:l.strokes,base:S.cur,map:S.mapItem||null,wf:S.wfSrc||null};
+    c.sig=JSON.stringify([c.settings,c.typeW,c.noise,c.pins,c.strokes.map(strokeTag),idOf(c.base),idOf(c.map),idOf(c.wf)]);
+    return c;
+  };
+  const buttons=()=>{ $('#undoBtn').disabled=!past.length; $('#redoBtn').disabled=!next.length; };
+  function record(){
+    if(!S.cur||S.live) return;
+    const c=snap(); if(last&&c.sig===last.sig) return;
+    if(last){ past.push(last); if(past.length>100) past.shift(); next.length=0; }
+    last=c; buttons();
+  }
+  function apply(c){
+    const noiseWas=JSON.stringify(NZ), canvasWas=O.canvas;
+    Object.assign(O,c.settings); S.typeW={...c.typeW}; S.pins=pinsCopy(c.pins); S.pinSel=-1; S.penStart=-1; S.strokes=c.strokes.slice();
+    for(const it of [c.base,c.map,c.wf]) if(it&&!S.items.includes(it)) S.items.push(it);
+    S.cur=c.base; S.mapItem=c.map; S.mapImg=c.map?c.map.src:null; S.mapName=c.map?c.map.name:null; S.wfSrc=c.wf;
+    if(JSON.stringify(c.noise)!==noiseWas||O.canvas!==canvasWas){ Object.assign(NZ,c.noise); nzSync('none'); nzLive(false); }
+    syncControls(); renderLibrary(); pinCount(); pinDraw(); update(0).then(renderNote);
+  }
+  function step(from,to){
+    record();
+    const c=from.pop(); if(!c) return;
+    to.push(last); apply(c); last=snap(); buttons();
+  }
+  addEventListener('pointerdown',()=>{ record(); down=true; },true);
+  for(const ev of ['pointerup','pointercancel']) addEventListener(ev,()=>{ down=false; setTimeout(record,60); },true);
+  setInterval(()=>{ if(!down&&!document.hidden) record(); },350);
+  addEventListener('keydown',e=>{
+    if(!(e.metaKey||e.ctrlKey)||e.altKey) return;
+    const k=e.key.toLowerCase(); if(k!=='z'&&k!=='y') return;
+    if(e.target.closest('textarea,input:not([type=range]):not([type=checkbox]):not([type=color])')) return;   // typing keeps its own undo
+    e.preventDefault(); e.stopImmediatePropagation(); (k==='y'||e.shiftKey)?step(next,past):step(past,next);
+  },true);
+  return {record, undo:()=>step(past,next), redo:()=>step(next,past)};
+})();
+$('#undoBtn').addEventListener('click',HIST.undo); $('#redoBtn').addEventListener('click',HIST.redo);
+/* ---------- the scratch tool ---------- */
+const brushEl=document.createElement('div'); brushEl.className='brushedit';
+brushEl.innerHTML='<canvas></canvas><div class="pinbar" role="toolbar" aria-label="Scratch tools">'+
+  ['needle','brush','claw'].map(k=>`<button data-tool="${k}" aria-pressed="${k===S.brush.tool}">${k}</button>`).join('')+
+  '<span class="pbsep"></span><label>size <input type="range" data-bsize min="0.4" max="3" step="0.1" value="1"></label><label>cut <input type="range" data-opt="scar" data-lv="3" min="0" max="1" step="0.05"></label>'+
+  '<span class="pbsep"></span><button data-act="undo">undo</button><button data-act="clear">clear</button><button data-act="done" class="pbdone">done</button></div>';
+$('#stage').appendChild(brushEl);
+const brushChk=document.createElement('label'); brushChk.className='pinchk brushchk'; brushChk.title='Scratch the picture (B)';
+brushChk.innerHTML='<input type="checkbox"><span>scratch</span>'; $('#stage').appendChild(brushChk);
+const brushCv=brushEl.querySelector('canvas'), brushCx=brushCv.getContext('2d');
+let brushAt=null, brushRaf=0, brushCost=0, brushLast=null;
+function brushFit(){
+  const st=$('#stage').getBoundingClientRect(), g=$('#gl').getBoundingClientRect(), k=Math.min(2,devicePixelRatio||1); if(!g.width) return;
+  brushCv.style.cssText=`left:${g.left-st.left}px;top:${g.top-st.top}px;width:${g.width}px;height:${g.height}px`;
+  brushCv.width=Math.round(g.width*k); brushCv.height=Math.round(g.height*k); brushCursor();
+}
+function brushCursor(){
+  const W=brushCv.width,H=brushCv.height; brushCx.clearRect(0,0,W,H);
+  if(S.live&&brushCost>90){ brushCx.fillStyle='#60fcae'; brushCx.fill(strokePath(S.live,W,H)); }   // too slow to follow: show the stroke alone
+  if(!brushAt) return;
+  const k=W/(brushCv.clientWidth||W), r=Math.max(4*k,BRUSHES[S.brush.tool].r*S.brush.size*Math.min(W,H));
+  for(const [w,c] of [[3*k,'rgba(0,0,0,.6)'],[1*k,document.body.classList.contains('ui-c')?'#e9e7ef':'#60fcae']]){ brushCx.lineWidth=w; brushCx.strokeStyle=c; brushCx.beginPath(); brushCx.arc(brushAt[0]*W,brushAt[1]*H,r,0,6.2832); brushCx.stroke(); }
+}
+function brushPoint(e){
+  const r=brushCv.getBoundingClientRect(), x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height, now=e.timeStamp;
+  let p=e.pointerType==='pen'&&e.pressure?e.pressure:1;
+  if(e.pointerType!=='pen'&&brushLast){ const v=Math.hypot(e.clientX-brushLast[0],e.clientY-brushLast[1])/Math.max(8,now-brushLast[2]); p=brushLast[3]*0.7+0.3*Math.max(0.25,Math.min(1,1.15-v*0.45)); }
+  else if(e.pointerType!=='pen') p=0.8;
+  brushLast=[e.clientX,e.clientY,now,p];
+  return [+x.toFixed(4),+y.toFixed(4),+p.toFixed(2)];
+}
+function brushRedraw(){
+  if(brushRaf||brushCost>90) return;
+  brushRaf=requestAnimationFrame(()=>{ brushRaf=0; const t=performance.now(); computeFields(); S.dirty=true; brushCost=performance.now()-t; });
+}
+brushCv.addEventListener('pointerdown',e=>{
+  if(e.button!==0) return; e.preventDefault(); try{ brushCv.setPointerCapture(e.pointerId); }catch(_){}
+  brushLast=null; brushCost=0;
+  S.live={tool:S.brush.tool,size:S.brush.size,seed:(Math.random()*1e5)|0,pts:[brushPoint(e)]};
+});
+brushCv.addEventListener('pointermove',e=>{
+  const r=brushCv.getBoundingClientRect(); brushAt=[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];
+  if(S.live){ const q=S.live.pts[S.live.pts.length-1];
+    if(Math.hypot((brushAt[0]-q[0])*r.width,(brushAt[1]-q[1])*r.height)>=3){ S.live.pts.push(brushPoint(e)); brushRedraw(); } }
+  brushCursor();
+});
+function brushEnd(){
+  const t=S.live; if(!t) return; S.live=null;
+  if(t.pts.length>1) S.strokes.push(t);
+  computeFields(); S.dirty=true; brushCursor();
+}
+brushCv.addEventListener('pointerup',brushEnd); brushCv.addEventListener('pointercancel',brushEnd);
+brushCv.addEventListener('pointerleave',()=>{ brushAt=null; brushCursor(); });
+function setBrushEdit(on){
+  if(on&&S.pinEdit) setPinEdit(false);
+  if(!on) brushEnd();
+  S.brushEdit=on; brushEl.classList.toggle('on',on); document.body.classList.toggle('brush-editing',on); brushChk.querySelector('input').checked=on;
+  if(on) brushFit(); window.tideRefresh?.();
+}
+brushChk.querySelector('input').addEventListener('change',e=>setBrushEdit(e.target.checked));
+brushEl.querySelector('.pinbar').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.tool){ S.brush.tool=b.dataset.tool; brushEl.querySelectorAll('[data-tool]').forEach(o=>o.setAttribute('aria-pressed',String(o===b))); return; }
+  if(b.dataset.act==='done') setBrushEdit(false);
+  else if(b.dataset.act==='undo') HIST.undo();
+  else if(S.strokes.length){ HIST.record(); S.strokes=[]; schedule(3); setTimeout(HIST.record,100); } });
+brushEl.querySelector('[data-bsize]').addEventListener('input',e=>{ S.brush.size=+e.target.value; });
+{ const el=brushEl.querySelector('[data-opt="scar"]'); el.value=O.scar; el.addEventListener('input',()=>{ O.scar=+el.value; schedule(3); }); }
+new ResizeObserver(()=>{ if(S.brushEdit) brushFit(); }).observe($('#stage'));
+new ResizeObserver(()=>{ if(S.brushEdit) brushFit(); }).observe($('#gl'));
 
 /* ---------- bundled examples ----------
    Real images shipped next to the page (pixels as WebP; a ComfyUI workflow + prompt as JSON beside it).
@@ -4669,6 +5026,361 @@ ensureExample('Reja_Style_00109_.png').catch(e=>console.warn('example',e));
   }catch(e){ console.warn('logo',e); select(S.items[0]); }
 })();
 requestAnimationFrame(loop);
+/* ---------- prototypes: touch the picture (?ui=c) and orbits (?ui=b) ----------
+   What both share: the map's brightness, the green mask of what becomes shape, and a threshold that follows the finger. */
+function mapHandle(){
+  const mask=document.createElement('canvas'); mask.className='mapmask';
+  const small=document.createElement('canvas'), sx=small.getContext('2d',{willReadFrequently:true});
+  let lum=null, sh=135, sig='', raf=0, cost=0;
+  const h={mask, busy:false,
+    has:()=>!!S.mapImg&&O.mapMode==='seeds'&&S.W>2,
+    read(){ const now=[S.mapName,S.W,S.H,O.mapFit,S.seedGen].join('|'); if(now===sig||h.busy) return; sig=now;
+      sh=Math.max(2,Math.round(240*S.H/S.W)); small.width=240; small.height=sh; sx.drawImage(mapCv,0,0,240,sh);
+      const d=sx.getImageData(0,0,240,sh).data; lum=new Float32Array(240*sh);
+      for(let i=0;i<lum.length;i++) lum[i]=(d[i*4]*0.299+d[i*4+1]*0.587+d[i*4+2]*0.114)/255; },
+    draw(cv){ if(!lum) return; cv.width=240; cv.height=sh; const x=cv.getContext('2d'), im=x.createImageData(240,sh), d=im.data;
+      for(let i=0;i<lum.length;i++) if((O.mapInvert?1-lum[i]:lum[i])>O.mapThresh){ d[i*4]=96; d[i*4+1]=252; d[i*4+2]=174; d[i*4+3]=255; }
+      x.putImageData(im,0,0); },
+    live(v){ h.busy=true; O.mapThresh=Math.round(Math.max(0.02,Math.min(0.98,v))*100)/100; h.draw(mask);
+      if(raf||cost>90) return;              // too slow to follow: show the mask only, redraw on release
+      raf=requestAnimationFrame(()=>{ raf=0; const t=performance.now(); computeFields(); S.dirty=true; cost=performance.now()-t; }); },
+    commit(){ h.busy=false; cost=0; const s=$('#mapThresh'); s.value=O.mapThresh; s.dispatchEvent(new Event('input')); }
+  };
+  return h;
+}
+const uiSet=(id,v)=>{ const s=$('#'+id); s.value=v; s.dispatchEvent(new Event('input')); };
+/* runs refresh whenever the picture, the stage or a mode changes */
+function uiHook(refresh){
+  window.tideRefresh=refresh;
+  new ResizeObserver(()=>refresh()).observe(cv); new ResizeObserver(()=>refresh()).observe($('#stage'));
+  let cls=''; new MutationObserver(()=>{ const c=document.body.className.replace('orbs-on','').trim(); if(c!==cls){ cls=c; refresh(); } }).observe(document.body,{attributes:true,attributeFilter:['class']});
+  refresh();
+}
+const onPicture=el=>{ const st=$('#stage').getBoundingClientRect(), g=cv.getBoundingClientRect();
+  Object.assign(el.style,{left:(g.left-st.left)+'px',top:(g.top-st.top)+'px',width:g.width+'px',height:g.height+'px'}); };
+
+/* what a tap on a circle does, in B and C */
+function uiTap(o){
+  if(o==='invert') $('#mapInvert').click();
+  else if(o==='points') setPinEdit(true);
+  else if(o==='mode'){ const l=['swell','shear','ripple']; $(`[data-opt="mode"] button[data-value="${l[(l.indexOf(O.mode)+1)%3]}"]`).click(); }
+  else if(o==='canvas'){ const l=$$('#cvAspect button'), i=l.findIndex(x=>x.getAttribute('aria-pressed')==='true'); l[(i+1)%l.length].click(); }
+}
+const uiShape=()=>$('#sum-canvas').textContent==='auto'?'auto':($('#cvAspect button[aria-pressed=true]')?.dataset.v||'own');
+
+/* the picture as a control, shared by B and C: sideways is the threshold, up and down the reach, a tap flips it */
+function touchPicture(m,moved=()=>{}){
+  const root=document.createElement('div'); root.className='touchc';
+  root.innerHTML='<i class="hl"></i><i class="vl"></i><div class="knob"><div><b></b><span></span></div></div><div class="say">drag to carve.<span>tap to flip.</span></div>';
+  root.prepend(m.mask); $('#stage').appendChild(root);
+  const q=c=>root.querySelector(c); let g=null, hold=null;
+  const flip=()=>uiTap('invert');
+  const hush=()=>q('.say').classList.add('gone');
+  function show(){
+    const r=root.getBoundingClientRect(), x=g.px-r.left, y=g.py-r.top;
+    q('.hl').style.top=y+'px'; q('.vl').style.left=x+'px';
+    q('.knob').style.left=Math.max(46,Math.min(r.width-46,x))+'px'; q('.knob').style.top=Math.max(46,Math.min(r.height-46,y-(g.touch?84:0)))+'px';
+    q('.knob b').textContent=Math.round(O.mapThresh*100);
+    q('.knob span').textContent='↕ reach '+(+O.reach.toFixed(1));
+  }
+  root.addEventListener('pointerdown',e=>{ if(e.button!==0||e.target.closest('button')) return; e.preventDefault(); try{ root.setPointerCapture(e.pointerId); }catch(_){}
+    g={x:e.clientX,y:e.clientY,px:e.clientX,py:e.clientY,t:e.timeStamp,moved:false,thr:O.mapThresh,reach:O.reach,touch:e.pointerType==='touch'};
+    clearTimeout(hold); if(g.touch&&isNarrow()) hold=setTimeout(()=>{ if(!g||g.moved) return; g=null; hush(); setFocus(true); navigator.vibrate?.(15); toast('hold again to come back'); },450); });
+  root.addEventListener('pointermove',e=>{ if(!g) return; g.px=e.clientX; g.py=e.clientY;
+    const dx=e.clientX-g.x, dy=e.clientY-g.y;
+    if(!g.moved){ if(Math.hypot(dx,dy)<8) return; g.moved=true; clearTimeout(hold); root.classList.add('dragging'); hush(); }
+    /* both at once. each way has a little slack first, so a straight drag does not nudge the other value */
+    const past=v=>Math.sign(v)*Math.max(0,Math.abs(v)-14), px=past(dx), py=past(dy);
+    if(px||g.usedX){ g.usedX=true; m.live(g.thr+px/Math.max(220,root.clientWidth*0.8)); }
+    if(py||g.usedY){ g.usedY=true; uiSet('reach',Math.max(0.5,Math.min(60,g.reach-py/Math.max(220,root.clientHeight*0.8)*60))); }
+    show(); moved(); });
+  const end=(e,cancel)=>{ clearTimeout(hold); if(!g) return; const d=g; g=null; root.classList.remove('dragging');
+    if(d.usedX) m.commit(); else if(!d.moved&&!cancel&&e.timeStamp-d.t<600){ hush(); flip(); } };
+  root.addEventListener('pointerup',e=>end(e)); root.addEventListener('pointercancel',e=>end(e,true));
+  let waiting=true;
+  return {root, sync(){
+    onPicture(root); m.read(); if(waiting&&!document.body.classList.contains('intro-open')){ waiting=false; setTimeout(hush,4000); }
+    if(isNarrow()){ const room=$('#stage').clientHeight-root.offsetTop-48; if(root.offsetHeight>room) root.style.height=room+'px'; }   // stay above the panel strip
+    m.mask.style.height=cv.getBoundingClientRect().height+'px';   // the mask matches the picture even when the surface is shorter
+  }};
+}
+
+/* C: no panel. sideways is the threshold, up and down the reach, a tap flips it */
+if((new URLSearchParams(location.search).get('ui')||'c')==='c') (()=>{   // the default; ?ui=classic for the old one
+  const m=mapHandle(), {root,sync}=touchPicture(m); root.classList.add('under');
+  const dots=document.createElement('div'); dots.className='orbs dots';
+  const orb=(attr,html,cls='')=>`<button class="orb ${cls}" ${attr}>${html}</button>`;
+  dots.innerHTML='<div class="orbrow" data-row="carve">'+
+      orb('data-o="canvas"','canvas<span></span>','minor')+orb('data-scrub="reach"','<b></b>reach')+orb('data-o="invert"','<i>◐</i>invert')+
+      orb('data-o="mode"','<i>≋</i><span></span>')+orb('data-scrub="wavelength"','<b></b>wave')+'</div>'+
+    '<div class="orbrow" data-row="scratch">'+
+      ['needle','brush','claw'].map(k=>orb(`data-tool="${k}"`,k)).join('')+orb('data-scrub="size"','<b></b>size')+orb('data-scrub="cut"','<b></b>cut')+
+      orb('data-act="undo"','undo','minor')+orb('data-press="scratchclear"','clear','minor')+'</div>'+
+    '<div class="orbrow" data-row="points">'+
+      orb('data-press="x"','<i>⇆</i>mirror x')+orb('data-press="y"','<i>⇅</i>mirror y')+orb('data-press="join"','join')+orb('data-press="curve"','curve')+
+      orb('data-act="undo"','undo','minor')+orb('data-press="clear"','clear','minor')+'</div>';
+  /* the two sides of the picture are the doors into scratching and pointing; the edge colour says where you are */
+  const frame=document.createElement('div'); frame.className='modeframe';
+  const tab=k=>{ const b=document.createElement('button'); b.className='sidetab '+k; b.dataset.go=k; b.innerHTML='<span></span>'; $('#stage').appendChild(b); return b; };
+  const tabs={scratch:tab('scratch'),points:tab('points')};
+  $('#stage').appendChild(frame); document.body.classList.add('ui-c','basic');
+  /* the sidebar starts with the presets; everything else sits under "advanced settings" */
+  const more=document.createElement('button'); more.className='morebtn'; more.textContent='advanced settings…'; more.setAttribute('aria-expanded','false');
+  $('.grp[data-grp="presets"]').after(more);
+  more.addEventListener('click',()=>{ const open=document.body.classList.contains('basic'); if(!open&&isNarrow()) closePopups();
+    document.body.classList.toggle('basic',!open); more.setAttribute('aria-expanded',String(open)); });
+  /* drag the sidebar's edge to size it; all the way left puts it away, the handle stays to bring it back */
+  const handle=document.createElement('button'); handle.className='sidehandle'; handle.title='Drag to resize the sidebar, click to put it away'; handle.setAttribute('aria-label','Resize or hide the sidebar');
+  document.body.appendChild(handle);
+  /* a colour wash of the picture behind everything. 8×6 pixels, smoothed up, four times a second: no live blur */
+  const bg=document.createElement('div'); bg.className='sidebg'; bg.setAttribute('aria-hidden','true'); bg.innerHTML='<canvas width="48" height="36"></canvas>';
+  document.body.prepend(bg);
+  const small=(w,h)=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; return c; };
+  const bx=bg.firstChild.getContext('2d'), mid=small(64,48), tiny=small(8,6), mx=mid.getContext('2d'), tx=tiny.getContext('2d');
+  setInterval(()=>{ if(document.hidden||!cv.width||!cv.height||getComputedStyle(bg).display==='none') return;
+    mx.drawImage(cv,0,0,64,48); tx.imageSmoothingQuality='high'; tx.drawImage(mid,0,0,8,6);
+    bx.imageSmoothingQuality='high'; bx.globalAlpha=0.45; bx.drawImage(tiny,0,0,48,36);   // eased over the last one, so moving pictures don't flicker
+  },250);
+  /* base and displace line up with the outer edges of the result */
+  const align=()=>{ const st=$('#stage').getBoundingClientRect(), g=cv.getBoundingClientRect(); if(!g.width) return;
+    const min=Math.min(420,st.width-8), w=Math.max(g.width,min), side=(st.width-w)/2;
+    document.body.style.setProperty('--pl',(g.width>=min?g.left-st.left:side)+'px');
+    document.body.style.setProperty('--pr',(g.width>=min?st.right-g.right:side)+'px'); };
+  const ro=new ResizeObserver(align); ro.observe(cv); ro.observe($('#stage'));
+  /* the result's label sits on the picture's own corner, wherever it lands */
+  const corner=()=>{ const st=$('#stage').getBoundingClientRect(), g=cv.getBoundingClientRect(); if(!g.width) return;
+    $('#stage').style.setProperty('--px',(g.left-st.left)+'px'); $('#stage').style.setProperty('--py',(g.top-st.top)+'px'); };
+  const rc=new ResizeObserver(corner); rc.observe(cv); rc.observe($('#stage')); addEventListener('resize',()=>requestAnimationFrame(corner));
+  let wide=300, dr=null;
+  const setSide=w=>{ const off=w<160; if(!off) wide=Math.min(460,Math.max(240,w,0),innerWidth*0.5);
+    document.body.classList.toggle('side-off',off); document.body.style.setProperty('--side',(off?0:wide)+'px'); dispatchEvent(new Event('resize')); };
+  handle.addEventListener('pointerdown',e=>{ e.preventDefault(); try{ handle.setPointerCapture(e.pointerId); }catch(_){} dr={x:e.clientX,moved:false}; });
+  handle.addEventListener('pointermove',e=>{ if(!dr) return; if(!dr.moved&&Math.abs(e.clientX-dr.x)<4) return; dr.moved=true; setSide(e.clientX); });
+  handle.addEventListener('pointerup',()=>{ if(dr&&!dr.moved) setSide(document.body.classList.contains('side-off')?wide:0); dr=null; });
+  handle.addEventListener('pointercancel',()=>{ dr=null; });
+  handle.addEventListener('keydown',e=>{ const now=document.body.classList.contains('side-off')?0:wide;
+    if(e.key==='Enter'||e.key===' '){ e.preventDefault(); e.stopPropagation(); setSide(now?0:wide); }
+    else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){ e.preventDefault(); e.stopPropagation(); setSide(e.key==='ArrowLeft'?(now<=240?0:now-20):(now?now+20:240)); } });
+  const modeNow=()=>S.brushEdit?'scratch':S.pinEdit?'points':'carve';
+  const go=k=>{ if(k!=='scratch'&&S.brushEdit) setBrushEdit(false); if(k!=='points'&&S.pinEdit) setPinEdit(false);
+    if(k==='scratch') setBrushEdit(true); else if(k==='points') setPinEdit(true); };
+  for(const [k,b] of Object.entries(tabs)) b.addEventListener('click',()=>go(modeNow()===k?'carve':k));
+  addEventListener('keydown',e=>{ if(e.key==='Escape'&&modeNow()!=='carve'&&$('#modal').hidden) go('carve'); },true);
+  const press={x:()=>$('.pinbar [data-sym="x"]'), y:()=>$('.pinbar [data-sym="y"]'), join:()=>$('#pbJoin'), curve:()=>$('#pbCurve'), clear:()=>$('#pbClear'), scratchclear:()=>brushEl.querySelector('[data-act="clear"]')};
+  const feed=(el,v)=>{ el.value=v; el.dispatchEvent(new Event('input')); };
+  const SCRUB={
+    reach:{get:()=>O.reach,set:v=>uiSet('reach',v),min:0.5,max:60},
+    wavelength:{get:()=>O.wavelength,set:v=>uiSet('wavelength',v),min:0.5,max:20},
+    size:{get:()=>S.brush.size,set:v=>feed(brushEl.querySelector('[data-bsize]'),v),min:0.4,max:3},
+    cut:{get:()=>O.scar,set:v=>feed(brushEl.querySelector('[data-opt="scar"]'),v),min:0,max:1}
+  };
+  function paintMode(){
+    const now=modeNow(), st=$('#stage').getBoundingClientRect(), g=cv.getBoundingClientRect(); if(!g.width) return;
+    dots.querySelectorAll('[data-row]').forEach(r=>r.hidden=r.dataset.row!==now);
+    frame.className='modeframe '+now; onPicture(frame);
+    if(isNarrow()) frame.style.height=Math.min(g.height,$('#stage').clientHeight-frame.offsetTop-48)+'px';
+    for(const [k,b] of Object.entries(tabs)){
+      b.setAttribute('aria-pressed',String(now===k)); b.querySelector('span').textContent=now===k?'done':k;
+      const left=k==='scratch';
+      const row=dots.querySelector('[data-row]:not([hidden])').getBoundingClientRect();
+      const foot=isNarrow()&&row.height?Math.min(g.bottom,row.top-8):g.bottom;   // the corners; on a phone, just above the circles
+      Object.assign(b.style,{top:(foot-st.top-b.offsetHeight)+'px',
+        left:left?(isNarrow()?0:g.left-st.left)+'px':'auto', right:left?'auto':(isNarrow()?0:st.right-g.right)+'px'});
+    }
+    brushEl.querySelectorAll('[data-tool]').forEach(o=>dots.querySelector(`[data-tool="${o.dataset.tool}"]`).setAttribute('aria-pressed',o.getAttribute('aria-pressed')));
+    for(const k of ['x','y','join','curve']) dots.querySelector(`[data-press="${k}"]`).setAttribute('aria-pressed',press[k]().getAttribute('aria-pressed'));
+    dots.querySelector('[data-scrub="size"] b').textContent=(+S.brush.size).toFixed(1);
+    dots.querySelector('[data-scrub="cut"] b').textContent=Math.round(O.scar*100);
+  }
+  $('#stage').appendChild(dots);
+  const d=c=>dots.querySelector(c); let sc=null;
+  /* a few settings that otherwise hide in the sidebar, along the top. tap one to change it */
+  const hud=document.createElement('div'); hud.className='hud'; $('#stage').appendChild(hud);
+  const next=(list,v)=>list[(list.indexOf(v)+1)%list.length];
+  const seg=(key,v)=>$(`[data-opt="${key}"] button[data-value="${v}"]`).click();
+  const READ=[
+    ['mode',()=>O.mode,()=>uiTap('mode')],
+    ['distance',()=>O.distMetric,()=>seg('distMetric',next(['euclidean','manhattan','chebyshev'],O.distMetric))],
+    ['relief',()=>O.reliefMode,()=>seg('reliefMode',next(['off','engrave','raise'],O.reliefMode))],
+    ['overlay',()=>O.overlay>0?Math.round(O.overlay*100)+'%':'off',()=>{ if(O.overlay>0){ S.lastOverlay=O.overlay; O.overlay=0; } else O.overlay=S.lastOverlay||0.6; syncControls(); S.dirty=true; }]
+  ];
+  hud.innerHTML=READ.map(([k])=>`<button data-k="${k}"><i>${k}</i><b></b></button>`).join('');
+  hud.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b){ READ.find(r=>r[0]===b.dataset.k)[2](); paint(); } });
+  function paintHud(){
+    hud.hidden=S.pinEdit||S.brushEdit; if(hud.hidden) return;
+    for(const [k,get] of READ){ const el=hud.querySelector(`[data-k="${k}"]`), v=get(); el.hidden=v==null; if(v!=null) el.querySelector('b').textContent=v; }
+    const thin=isNarrow()&&cv.getBoundingClientRect().left-$('#stage').getBoundingClientRect().left<70; hud.classList.toggle('row',thin);
+    [...hud.children].filter(el=>!el.hidden).forEach((el,i)=>{ el.style.cssText=thin?'align-items:center':isNarrow()&&i%2?'justify-self:end;align-items:flex-end':isNarrow()?'justify-self:start;align-items:flex-start':''; });
+    const st=$('#stage').getBoundingClientRect(), g=cv.getBoundingClientRect();
+    Object.assign(hud.style,isNarrow()
+      ?{left:'8px',top:(g.top-st.top+34)+'px',width:(st.width-16)+'px'}   // two columns, in the margins beside a tall picture
+      :{left:(g.left-st.left+14)+'px',top:(g.top-st.top+10)+'px',width:(g.width-28)+'px'});
+  }
+  function paint(){ paintHud();
+    d('[data-scrub=reach] b').textContent=+O.reach.toFixed(1); d('[data-scrub=wavelength] b').textContent=+O.wavelength.toFixed(1);
+    d('[data-scrub=wavelength]').style.visibility=O.mode==='ripple'?'':'hidden';
+    d('[data-o=mode] span').textContent=O.mode; d('[data-o=invert]').setAttribute('aria-pressed',String(!!O.mapInvert)); d('[data-o=canvas] span').textContent=uiShape();
+    paintMode();
+  }
+  dots.addEventListener('pointerdown',e=>{ const b=e.target.closest('[data-scrub]'); if(!b||e.button!==0) return; e.preventDefault(); try{ b.setPointerCapture(e.pointerId); }catch(_){}
+    sc={id:b.dataset.scrub,x:e.clientX,y:e.clientY,v:SCRUB[b.dataset.scrub].get()}; });
+  dots.addEventListener('pointermove',e=>{ if(!sc) return; const k=SCRUB[sc.id], by=(e.clientX-sc.x)-(e.clientY-sc.y);
+    k.set(Math.max(k.min,Math.min(k.max,sc.v+by*(k.max-k.min)/220))); paint(); });
+  dots.addEventListener('pointerup',()=>sc=null); dots.addEventListener('pointercancel',()=>sc=null);
+  dots.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const a=b.dataset;
+    if(a.o) uiTap(a.o);
+    else if(a.tool) brushEl.querySelector(`[data-tool="${a.tool}"]`).click();
+    else if(a.press) press[a.press]().click();
+    else if(a.act==='undo') HIST.undo();
+    paint(); });
+  uiHook(()=>{
+    root.hidden=!m.has()||S.pinEdit||S.brushEdit; document.body.classList.add('orbs-on');
+    paint(); if(root.hidden) return;
+    sync();
+  });
+})();
+
+/* B: a row of soft circles, the threshold dial the biggest, with the mask inside it */
+if(new URLSearchParams(location.search).get('ui')==='b') (()=>{
+  const m=mapHandle(), root=document.createElement('div'); root.className='orbs';
+  const arc='M 21.7 78.3 A 40 40 0 1 1 78.3 78.3';
+  root.innerHTML='<div class="orbrow">'+
+    '<button class="orb minor" data-o="canvas">canvas<span></span></button>'+
+    '<button class="orb" data-scrub="reach"><b></b>reach</button>'+
+    '<button class="orb" data-o="invert"><i>◐</i>invert</button>'+
+    '<span class="dialrow"><button class="orb dial" role="slider" aria-label="Map threshold" aria-valuemin="2" aria-valuemax="98">'+
+      `<svg viewBox="0 0 100 100"><path d="${arc}" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1" stroke-dasharray="1 3"/><path class="on" d="${arc}" fill="none" stroke="#60fcae" stroke-width="2.4" pathLength="100"/><circle r="4" fill="#60fcae"/></svg>`+
+      '<canvas></canvas><span>threshold <em></em></span></button></span>'+
+    '<button class="orb" data-o="mode"><i>≋</i><span></span></button>'+
+    '<button class="orb" data-scrub="wavelength"><b></b>wave</button>'+
+    '<button class="orb minor" data-o="points">points</button></div>';
+  const surf=touchPicture(m,()=>paint()); surf.root.classList.add('under'); $('#stage').appendChild(root);
+  const q=c=>root.querySelector(c), dial=q('.dial'); let g=null;
+  function paint(){
+    const v=(O.mapThresh-0.02)/0.96, a=(135+270*v)*Math.PI/180;
+    q('.on').style.strokeDasharray=`${v*100} 200`; const k=q('circle'); k.setAttribute('cx',50+40*Math.cos(a)); k.setAttribute('cy',50+40*Math.sin(a));
+    q('em').textContent=Math.round(O.mapThresh*100); dial.setAttribute('aria-valuenow',Math.round(O.mapThresh*100)); m.draw(q('.dial canvas'));
+    q('[data-scrub=reach] b').textContent=+O.reach.toFixed(1); q('[data-scrub=wavelength] b').textContent=+O.wavelength.toFixed(1);
+    q('[data-scrub=wavelength]').style.visibility=O.mode==='ripple'?'':'hidden';   // keep its place, so nothing jumps
+    q('[data-o=mode] span').textContent=O.mode; q('[data-o=invert]').setAttribute('aria-pressed',String(!!O.mapInvert));
+    q('[data-o=canvas] span').textContent=uiShape();
+  }
+  /* the dial: turn it by its rim, or drag up or right from its middle */
+  const angleValue=e=>{ const r=dial.getBoundingClientRect(); let d=Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)*180/Math.PI-135;
+    d=(d+720)%360; if(d>270) d=d>315?0:270; return 0.02+0.96*d/270; };
+  root.addEventListener('pointerdown',e=>{ const b=e.target.closest('.dial,[data-scrub]'); if(!b||e.button!==0) return; e.preventDefault(); try{ b.setPointerCapture(e.pointerId); }catch(_){}
+    if(b===dial){ const r=dial.getBoundingClientRect(), rim=Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)>r.width*0.3;
+      g={dial:true,rim,x:e.clientX,y:e.clientY,v:O.mapThresh}; surf.root.classList.add('tint'); if(rim){ m.live(angleValue(e)); paint(); } }
+    else g={id:b.dataset.scrub,x:e.clientX,y:e.clientY,v:O[b.dataset.scrub]}; });
+  root.addEventListener('pointermove',e=>{ if(!g) return; const d=(e.clientX-g.x)-(e.clientY-g.y);
+    if(g.dial) m.live(g.rim?angleValue(e):g.v+d/220);
+    else { const s=$('#'+g.id); uiSet(g.id,Math.max(+s.min,Math.min(+s.max,g.v+d*(s.max-s.min)/220))); }
+    paint(); });
+  const end=()=>{ if(!g) return; const d=g; g=null; surf.root.classList.remove('tint'); if(d.dial) m.commit(); };
+  root.addEventListener('pointerup',end); root.addEventListener('pointercancel',end);
+  dial.addEventListener('keydown',e=>{ const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key]; if(!d) return; e.preventDefault(); m.live(O.mapThresh+d/100); m.commit(); paint(); });
+  root.addEventListener('click',e=>{ const b=e.target.closest('[data-o]'); if(!b) return; const o=b.dataset.o;
+    uiTap(o); paint(); });
+  uiHook(()=>{
+    const off=S.pinEdit||S.brushEdit, has=m.has(); root.hidden=off; surf.root.hidden=off||!has; document.body.classList.toggle('orbs-on',!off); if(off) return;
+    for(const el of [q('.dialrow'),q('[data-o=invert]')]) el.hidden=!has;
+    if(has) surf.sync();
+    paint();
+  });
+})();
+
+/* ---------- prototype: tide line (?ui=a) ----------
+   The map's threshold as a line you drag over a histogram of its brightness, on the result itself. */
+if(new URLSearchParams(location.search).get('ui')==='a') (()=>{
+  const el=(tag,cls,html='')=>{ const e=document.createElement(tag); e.className=cls; e.innerHTML=html; return e; };
+  const stageEl=$('#stage');
+  const mask=el('canvas','tidemask'), rail=el('div','tiderail','<canvas></canvas><div class="tideline"><b></b><span>threshold ↕</span></div>'),
+        inv=el('button','tideinv','<i>◐</i><span>invert</span>'), words=el('div','tidewords',
+        '<button data-m="swell">swell</button><button data-m="shear">shear</button><button data-m="ripple">ripple</button><em></em>'+
+        '<button data-scrub="reach">reach <b></b></button><button data-scrub="wavelength">wave <b></b></button><button data-relief>relief</button>');
+  const root=el('div','tide'); root.append(mask,rail,inv,words); stageEl.appendChild(root);
+  const hist=rail.querySelector('canvas'), line=rail.querySelector('.tideline'), num=line.querySelector('b');
+  rail.tabIndex=0; rail.setAttribute('role','slider'); rail.setAttribute('aria-label','Map threshold');
+  const SW=240, small=document.createElement('canvas'), sx=small.getContext('2d',{willReadFrequently:true});
+  let lum=null, sh=135, sig='', drag=false, raf=0, cost=0;
+
+  function readMap(){
+    sh=Math.max(2,Math.round(SW*S.H/S.W)); small.width=SW; small.height=sh;
+    sx.drawImage(mapCv,0,0,SW,sh);
+    const d=sx.getImageData(0,0,SW,sh).data; lum=new Float32Array(SW*sh);
+    for(let i=0;i<lum.length;i++) lum[i]=(d[i*4]*0.299+d[i*4+1]*0.587+d[i*4+2]*0.114)/255;
+  }
+  function drawHist(){
+    const w=rail.clientWidth, h=rail.clientHeight, k=Math.min(2,devicePixelRatio||1); if(!w||!h||!lum) return;
+    hist.width=w*k; hist.height=h*k; const x=hist.getContext('2d'); x.scale(k,k);
+    const N=Math.max(12,Math.min(40,Math.floor(h/9))), bins=new Array(N).fill(0);
+    for(const v of lum){ const l=O.mapInvert?1-v:v; bins[Math.min(N-1,l*N|0)]++; }
+    const mx=Math.sqrt(Math.max(...bins))||1;
+    bins.forEach((c,i)=>{ const bw=Math.max(2,Math.sqrt(c)/mx*w*0.55), y=h-(i+1)*h/N;
+      x.fillStyle=(i+0.5)/N>O.mapThresh?'#60fcae':'rgba(200,200,200,.5)'; x.fillRect(w-12-bw,y+1.5,bw,Math.max(2,h/N-3)); });
+  }
+  function drawMask(){
+    mask.width=SW; mask.height=sh; const x=mask.getContext('2d'), im=x.createImageData(SW,sh), d=im.data;
+    for(let i=0;i<lum.length;i++) if((O.mapInvert?1-lum[i]:lum[i])>O.mapThresh){ d[i*4]=96; d[i*4+1]=252; d[i*4+2]=174; d[i*4+3]=255; }
+    x.putImageData(im,0,0);
+  }
+  function paint(){
+    num.textContent=Math.round(O.mapThresh*100); line.style.top=((1-O.mapThresh)*100)+'%';
+    rail.setAttribute('aria-valuenow',Math.round(O.mapThresh*100));
+    inv.setAttribute('aria-pressed',String(!!O.mapInvert));
+    words.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===O.mode)));
+    words.querySelector('[data-scrub=reach] b').textContent=+O.reach.toFixed(1);
+    words.querySelector('[data-scrub=wavelength] b').textContent=+O.wavelength.toFixed(1);
+    words.querySelector('[data-scrub=wavelength]').hidden=O.mode!=='ripple';
+    words.querySelector('[data-relief]').setAttribute('aria-pressed',String(O.reliefMode!=='off'));
+    drawHist();
+  }
+  function place(){
+    const st=stageEl.getBoundingClientRect(), g=cv.getBoundingClientRect(); if(!g.width) return;
+    // the controls take the whole result area (a tall picture on a phone is too narrow for them); the mask sits on the picture
+    mask.style.cssText=`left:${g.left-st.left}px;top:${g.top-st.top}px;width:${g.width}px;height:${g.height}px`;
+    root.classList.toggle('small',st.height<430||st.width<600);
+  }
+  window.tideRefresh=()=>{
+    const on=!!S.mapImg&&O.mapMode==='seeds'&&S.W>2; root.hidden=!on||S.pinEdit||S.brushEdit; document.body.classList.toggle('tide-on',!root.hidden); if(root.hidden) return;
+    place();
+    const now=[S.mapName,S.W,S.H,O.mapFit,O.mapSeedSoft,S.seedGen].join('|');
+    if(now!==sig&&!drag){ sig=now; readMap(); }
+    paint();
+  };
+  new ResizeObserver(()=>window.tideRefresh()).observe(cv);
+  new ResizeObserver(()=>window.tideRefresh()).observe(stageEl);
+  let cls=''; new MutationObserver(()=>{ const c=document.body.className.replace('tide-on','').trim(); if(c!==cls){ cls=c; window.tideRefresh(); } }).observe(document.body,{attributes:true,attributeFilter:['class']});
+
+  /* while the finger is down: the mask follows at once, the displacement as fast as it can */
+  function live(v){
+    O.mapThresh=Math.round(Math.max(0.02,Math.min(0.98,v))*100)/100;
+    paint(); drawMask();
+    if(raf||cost>90) return;              // too slow to follow: show the mask only, redraw on release
+    raf=requestAnimationFrame(()=>{ raf=0; const t=performance.now(); computeFields(); S.dirty=true; cost=performance.now()-t; });
+  }
+  function commit(){ const s=$('#mapThresh'); s.value=O.mapThresh; s.dispatchEvent(new Event('input')); }
+  const at=e=>{ const r=rail.getBoundingClientRect(); live(1-(e.clientY-r.top)/r.height); };
+  rail.addEventListener('pointerdown',e=>{ e.preventDefault(); drag=true; root.classList.add('dragging'); try{ rail.setPointerCapture(e.pointerId); }catch(_){} at(e); });
+  rail.addEventListener('pointermove',e=>{ if(drag) at(e); });
+  const end=()=>{ if(!drag) return; drag=false; root.classList.remove('dragging'); cost=0; commit(); };
+  rail.addEventListener('pointerup',end); rail.addEventListener('pointercancel',end);
+  rail.addEventListener('keydown',e=>{ const d={ArrowUp:0.01,ArrowDown:-0.01}[e.key]; if(!d) return; e.preventDefault(); O.mapThresh=Math.max(0.02,Math.min(0.98,O.mapThresh+d)); commit(); paint(); });
+  inv.addEventListener('click',()=>{ $('#mapInvert').click(); paint(); });
+
+  /* the words: tap a mode, or drag a number sideways */
+  let scrub=null;
+  words.addEventListener('pointerdown',e=>{ const b=e.target.closest('button'); if(!b||!b.dataset.scrub) return; e.preventDefault();
+    const s=$('#'+b.dataset.scrub); scrub={s,x:e.clientX,v:+s.value}; try{ b.setPointerCapture(e.pointerId); }catch(_){} });
+  words.addEventListener('pointermove',e=>{ if(!scrub) return; const s=scrub.s, per=(s.max-s.min)/260;
+    s.value=scrub.v+(e.clientX-scrub.x)*per; s.dispatchEvent(new Event('input')); paint(); });
+  words.addEventListener('pointerup',()=>scrub=null); words.addEventListener('pointercancel',()=>scrub=null);
+  words.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
+    if(b.dataset.m) $(`[data-opt="mode"] button[data-value="${b.dataset.m}"]`).click();
+    else if(b.hasAttribute('data-relief')) $(`[data-opt="reliefMode"] button[data-value="${O.reliefMode==='off'?'engrave':'off'}"]`).click();
+    paint(); });
+  window.tideRefresh();
+})();
 </script>
 <script>
 /* xyzalanix skin: the site's dithered ground, generated (tiles seamlessly) */
