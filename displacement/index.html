@@ -1079,7 +1079,6 @@ div.itext .iacc .ilist p:last-child{border-bottom:0!important}
 div.itext.ihome{gap:0!important}
 .ihome .ihead{gap:0!important}   /* logo flush against the title and catchphrase */
 /* intro sections ease open and shut like the homepage lists (max-height 0.1s ease-in-out) */
-.iacc .ilist{max-height:0;overflow:hidden;transition:max-height .1s ease-in-out}
 .ihome .ihk{border-bottom:0!important}   /* the title is a label, not a link: no edge */
 .ihome .ihk{padding-bottom:0!important}
 .ihome h2{padding-top:0!important}   /* title and hero line sit tight */
@@ -1412,6 +1411,27 @@ body.ui-c.basic .panel>.cat,body.ui-c.basic .panel .sources>.cat~.cat,body.ui-c.
 @media (min-width:601px){ body.ui-c.side-off .panel,body.ui-c.side-off .info,body.ui-c.side-off .applogo{opacity:0;pointer-events:none} }
 @starting-style{ .touchc,.orbs,.orbrow,.hud,.hud>*,.toast,.note,#modal,body.ui-c .panel .cat,body.ui-c .panel .grp,body.ui-c .panel,body.ui-c .info,body.ui-c .applogo{opacity:0} }
 @media (prefers-reduced-motion:reduce){ .touchc .knob{transform:none} }
+/* about + keys: all of it on show */
+/* no dark boxes behind about and keys: just type and dotted lines */
+div.itext.ihome .iacc,div.itext.ihome .iacc .ilink,div.itext.ihome .iacc .ilist,div.itext.ihome .iacc .ilist p{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.iacc h3.ilink{margin:0;font-weight:400;color:var(--accent);opacity:1;cursor:default}
+.ikeys{margin:0;font-size:14px;line-height:1.3;color:#e2e2e2}
+.ikeys>div{display:flex;gap:10px;padding:2px 0 3px}
+.ikeys>div+div{border-top:1px dotted rgba(226,226,226,.5)}
+.ikeys dt{flex:0 0 92px;color:var(--accent)}
+.ikeys dd{margin:0}
+.ontouch{display:none}
+/* no logo here: headline, about and keys are three columns on one top line, the credit sits in the bottom left corner */
+@media (min-width:601px){
+  div.itext.ihome{--w:min(100vw - 48px,904px);display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;column-gap:32px!important;right:0;padding:0 calc((100% - var(--w)) / 2)!important;align-content:safe center;align-items:start!important}
+  .ihome .ihead,.ihome .iheadt,.ihome .iacc{width:auto!important;margin:0!important;min-width:0}
+  .ikeys dt{flex-basis:76px!important}
+  .ihome .ihead{padding-top:2px!important}
+  .ihome h2{text-wrap:balance}
+  .icredit{position:fixed!important;left:0;bottom:0}
+}
+@media (max-width:600px){ .introcard h2,.ihk{max-width:none!important} }
+@media (hover:none){ .onkeys{display:none} span.ontouch{display:inline} dl.ontouch{display:block} }
 </style>
 </head>
 <body>
@@ -1937,23 +1957,41 @@ body.ui-c.basic .panel>.cat,body.ui-c.basic .panel .sources>.cat~.cat,body.ui-c.
 <div class="intro" id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="introTitle">
   <div class="introcard">
     <div class="itext ihome">
-      <div class="ihead"><img class="ilogo2" src="/images/miscgen_logo_mextasis.png" alt="miscgen"><div class="iheadt">
+      <div class="ihead"><div class="iheadt">
         <span class="ihk">miscgen dsp</span>
-        <h2 id="introTitle">images displaced by the workflows that created them</h2>
+        <h2 id="introTitle">multi-purpose image displacement tool</h2>
       </div></div>
       <div class="iacc">
-        <button class="ilink" data-sec="ibg" aria-expanded="false" aria-controls="ibg">background</button>
-        <div class="ilist" id="ibg">
-          <p>This toolset reads metadata and extracts the workflow of an image created in ComfyUI. The nodes are plotted and used as a map for displacement. </p>
-          <p>It was initially built with the curiosity of exposing the image-making process, and using it as an identifier in the output itself. It's since evolved into a lightweight graphic kit where the displacement occurs between any 2 images.</p>
-          <p>It uses the jump-flood algorithm (JFA) to create displacement maps, inspired by a TouchDesigner patch that I've iterated and performed with over the years.</p>
+        <h3 class="ilink">about</h3>
+        <div class="ilist">
+          <p><em><b>base</b></em> brings color<br><em><b>displace</b></em> deforms it</p>
+          <p>hit 1-6 to switch processing views<br>drag x/y to tweak <em>threshold</em> and <em>reach</em></p>
+          <p>work in progress</p>
         </div>
       </div>
       <div class="iacc">
-        <button class="ilink" data-sec="iin" aria-expanded="false" aria-controls="iin">instructions</button>
-        <div class="ilist" id="iin">
-          <p><em>BASE</em> is color. <em>DISPLACE</em> pushes it. Any image can play either part, or both at once. Press some numbers to change view mode.</p>
-          <p>In the default preset, the logo is carved into a base noise pattern. Any new image becomes its own twin, so it displaces itself.</p>
+        <h3 class="ilink"><span class="onkeys">keys</span><span class="ontouch">fingers</span></h3>
+        <div class="ilist">
+          <dl class="ikeys onkeys">
+            <div><dt>1–6</dt><dd>peek under the hood</dd></div>
+            <div><dt>space</dt><dd>freeze / unfreeze</dd></div>
+            <div><dt>f</dt><dd>just the image</dd></div>
+            <div><dt>s</dt><dd>keep it (save)</dd></div>
+            <div><dt>p</dt><dd>points</dd></div>
+            <div><dt>b</dt><dd>scratch</dd></div>
+            <div><dt>o</dt><dd>overlay on / off</dd></div>
+            <div><dt>[ ]</dt><dd>hop between presets</dd></div>
+            <div><dt>⌘ / ctrl z</dt><dd>oops (add shift to redo)</dd></div>
+            <div><dt>delete</dt><dd>drop the picked point</dd></div>
+            <div><dt>esc</dt><dd>get me out</dd></div>
+          </dl>
+          <dl class="ikeys ontouch">
+            <div><dt>drag</dt><dd>carve</dd></div>
+            <div><dt>hold</dt><dd>just the image</dd></div>
+            <div><dt>corners</dt><dd>scratch or points</dd></div>
+            <div><dt>circles</dt><dd>everything else</dd></div>
+            <div><dt>save</dt><dd>keep it</dd></div>
+          </dl>
         </div>
       </div>
     </div>
@@ -3821,17 +3859,11 @@ function endSplash(){
   syncControls(); renderSources();
 }
 /* intro: a card over the whole page on the first visit; "about" in the top bar brings it back */
-function openIntro(){ document.body.classList.add('intro-open'); $$('.ilink').forEach(o=>{ o.setAttribute('aria-expanded','false'); $('#'+o.dataset.sec).style.maxHeight=null; }); $('#intro').hidden=false; requestAnimationFrame(()=>$('#intro').classList.add('in')); }
+function openIntro(){ document.body.classList.add('intro-open'); $('#intro').hidden=false; requestAnimationFrame(()=>$('#intro').classList.add('in')); }
 function closeIntro(){ const el=$('#intro'); if(el.hidden) return false; el.classList.remove('in'); el.hidden=true; document.body.classList.remove('intro-open'); try{ localStorage.setItem('wdl-intro','1'); }catch(e){} return true; }
 /* the intro is still text: no pointer, no click action on it. Clicks beside it reach the tool (and dismiss it); about toggles it; Esc closes it */
 document.addEventListener('pointerdown',e=>{ if(!$('#intro').hidden&&!e.target.closest('.itext,.icredit,#introBtn')) closeIntro(); },true);
 $('#saveTopBar').addEventListener('click',()=>saveView());
-$$('.ilink').forEach(b=>b.addEventListener('click',()=>{
-  // each title opens and closes on its own; several can be open at once
-  const open=b.getAttribute('aria-expanded')!=='true';
-  // eased open / close, as on the homepage: max-height slides between 0 and the content's height
-  const l=$('#'+b.dataset.sec); b.setAttribute('aria-expanded',String(open)); l.style.maxHeight=open?l.scrollHeight+'px':null;
-}));
 $('#introBtn').addEventListener('click',()=>{ if(!closeIntro()) openIntro(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&closeIntro()) e.stopImmediatePropagation(); },true);
 
