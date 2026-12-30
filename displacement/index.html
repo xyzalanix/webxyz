@@ -610,7 +610,8 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.35);background-
 .orbs.dots [data-row=points] .orb[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent);color:var(--accent)}
 body.ui-c .pinchk,body.ui-c .pinedit .pinbar,body.ui-c .brushedit .pinbar,body.ui-c .pinhint{display:none!important}
 body.intro-open .sidetab,body.intro-open .modeframe{visibility:hidden}
-.app.focus .sidetab,.app.focus .modeframe,.app.focus .orbs,.app.focus .hud,.app.focus .touchc{display:none!important}
+/* full screen keeps the picture draggable and the two corners, so points and scratch (with their circles) stay at hand */
+.app.focus .orbs [data-row=carve],.app.focus .modeframe.carve,.app.focus .hud,.app.focus .touchc .say{display:none!important}
 @media (max-width:600px){ .sidetab{width:74px;height:74px;font-size:11px;padding-bottom:12px} .sidetab.scratch{padding-left:10px} .sidetab.points{padding-right:10px} .orbs.dots [data-row] {gap:5px} .orbs.dots [data-row=scratch] .orb{width:40px;height:40px} }
 /* prototype: tide line (?ui=a) */
 .tide{position:absolute;inset:0;z-index:4;pointer-events:none;color:#f2f2f2;font-size:13px;text-transform:lowercase;text-shadow:0 0 6px #000;user-select:none;-webkit-user-select:none}
@@ -1389,9 +1390,9 @@ body.ui-c .pairfix .slot .tag{top:0!important;left:0!important}
 body.ui-c .stage::before{top:var(--py,0px)!important;left:var(--px,0px)!important;z-index:9}
 /* ---------- ease: things arrive quickly and leave softly ---------- */
 /* the crosshair, the round readout and the green mask linger a moment after you let go */
-.touchc .hl,.touchc .vl,.touchc .knob{display:block;opacity:0;transition:opacity .7s ease .2s}
-.touchc .knob{display:grid;transform:scale(.92);transition:opacity .7s ease .2s,transform .7s ease .2s}
-.touchc>.mapmask{transition:opacity .7s ease .2s}
+.touchc .hl,.touchc .vl,.touchc .knob{display:block;opacity:0;transition:opacity .25s ease}
+.touchc .knob{display:grid;transform:scale(.92);transition:opacity .25s ease,transform .25s ease}
+.touchc>.mapmask{transition:opacity .25s ease}
 .touchc.dragging .hl,.touchc.dragging .vl,.touchc.dragging .knob{opacity:1;transform:none;transition:opacity .12s ease,transform .18s ease}
 .touchc.dragging>.mapmask,.touchc.tint>.mapmask{transition:opacity .15s ease}
 .orbs .orb{transition:color .25s ease,background-color .25s ease,box-shadow .25s ease,opacity .25s ease}
@@ -1616,6 +1617,8 @@ div.itext.ihome .iacc,div.itext.ihome .iacc .ilink,div.itext.ihome .iacc .ilist,
       <div class="seg nzpats" id="cvLong" role="group" aria-label="Long side"><button data-v="1024">1024</button><button data-v="1600">1600</button><button data-v="2048">2048</button><button data-v="4096">4096</button></div>
       <div class="row" id="cvFitRow"><label>base fits</label>
         <div class="seg nzpats" data-opt="canvasFit" data-lv="0" role="group" aria-label="How the base fits"><button data-value="cover" title="Fill the canvas, crop the rest">cover</button><button data-value="contain" title="Whole picture, black bars">contain</button><button data-value="stretch" title="Squeeze to fit">stretch</button></div></div>
+      <div class="row" id="mapFitRow"><label>displace fits</label>
+        <div class="seg nzpats" data-opt="mapFit" data-lv="3" role="group" aria-label="How the displace image fits"><button data-value="cover" title="Fill the canvas, crop the rest">cover</button><button data-value="contain" title="Whole picture, gray border">contain</button><button data-value="stretch" title="Squeeze to fit">stretch</button></div></div>
     </div></details>
     <details class="grp" data-grp="noise"><summary><span class="gt">Noise</span><span class="gs" id="sum-noise"></span></summary><div class="gb nzbox">
       <canvas class="nzprev" id="nzPrev" width="288" height="162" title="Click for a new seed"></canvas>
@@ -1707,10 +1710,6 @@ div.itext.ihome .iacc,div.itext.ihome .iacc .ilink,div.itext.ihome .iacc .ilist,
         <div class="row"><label for="mapCombine">With the workflow</label>
           <select id="mapCombine" data-opt="mapCombine" data-lv="3">
             <option value="add">Add both</option><option value="replace">Map only</option>
-          </select></div>
-        <div class="row"><label for="mapFit">Fit</label>
-          <select id="mapFit" data-opt="mapFit" data-lv="3">
-            <option value="cover">Cover (crop)</option><option value="contain">Contain (gray border)</option><option value="stretch">Stretch</option>
           </select></div>
         <div class="row" data-mm="height mono"><label for="mapSoft">Soften</label><output data-for="mapSoft"></output>
           <input type="range" id="mapSoft" data-opt="mapSoft" data-lv="3" min="0" max="3" step="0.05"></div>
@@ -2702,6 +2701,7 @@ const FS_FINAL=`#version 300 es
 precision highp float;
 uniform sampler2D uImg, uJfa, uSeed;
 uniform vec2 uSize; uniform int uView, uMode; uniform bool uHas; uniform int uMetric;
+uniform float uShow, uShowPx;
 uniform float uStrength, uReach, uLabelReach, uSoft, uNodeW, uEdgeW, uLabelW, uDepthFade, uWave, uWaveW, uTime, uPol, uOverlay;
 uniform int uOvMode, uBlend;
 uniform float uTypeW[16];
@@ -2886,6 +2886,12 @@ void main(){
     float halo=uGlow>0.?uGlowAmt*exp(-pow(dist/uGlow,2.))*(1.-line):0.;
     c=blendc(c,oc,clamp((line+halo)*uOverlay,0.,1.));
   }
+  // while reach is being set: a soft wash over everything that gets pushed, and a line where the push ends
+  if(uShow>0.&&uView==0&&valid&&!(uMapOnly&&kind<2.5)){
+    float inside=1.-smoothstep(reach-uShowPx,reach+uShowPx,dist);
+    float rim=1.-smoothstep(0.6*uShowPx,1.6*uShowPx,abs(dist-reach));
+    c=mix(c,vec3(0.376,0.988,0.682),uShow*max(inside*(0.08+0.14*f),rim*0.85));
+  }
   o=vec4(c,1.);
 }`;
 let P={}, tex={}, fbo={}, U={};
@@ -2950,7 +2956,7 @@ function coerceRemoved(o){ if(o.mode==='flow') o.mode='ripple'; o.rStyle='sine';
 /* seeds, jump flood: one pass, settings in O */
 function computeFields(){
   if(S.cur&&S.scarKey!==scarKey()){ fillBase(S.cur); if(glOK) upload(tex.img,imgCv); }   // strokes are cut into the picture itself
-  prepMap(); drawSeeds();
+  prepMap(); drawSeeds(); paintThumbs();
   if(glOK){ upload(tex.map,mapCv); upload(tex.seed,seedCv); runJFA(); }
 }
 function anyAnimated(){ return O.mode==='ripple'||O.mode==='flow'; }
@@ -2995,6 +3001,7 @@ function drawPass(over,target,input){
   gl.uniform1f(u(f,'uTime'),over.time??S.time); gl.uniform1f(u(f,'uPol'),O.invert?-1:1);
   gl.uniform1f(u(f,'uLabelW'),O.labelWt); gl.uniform1f(u(f,'uLabelReach'),O.labelReach); gl.uniform1f(u(f,'uDepthFade'),O.depthFade);
   gl.uniform1f(u(f,'uOverlay'),over.overlay??O.overlay);
+  gl.uniform1f(u(f,'uShow'),over.show||0); gl.uniform1f(u(f,'uShowPx'),W/Math.max(1,cv.clientWidth));
   gl.uniform1i(u(f,'uOvMode'),{depth:0,type:1,kind:2,solid:3,invert:4,image:5,original:6}[O.overlayColor]??0);
   gl.uniform1i(u(f,'uBlend'),{normal:0,add:1,screen:2,multiply:3,difference:4}[O.blend]??0);
   gl.uniform3fv(u(f,'uRamp[0]'),new Float32Array(rampStops().flat()));
@@ -3035,7 +3042,7 @@ function syncCanvas(){
   const g=gcd(w,h), rt=cd?`${w/g}:${h/g}`:'auto', L=Math.max(w,h);
   $$('#cvAspect button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===rt)));
   $$('#cvLong button').forEach(b=>b.setAttribute('aria-pressed',String(!!cd&&+b.dataset.v===L)));
-  $('#cvFitRow').hidden=!cd; $('#procRow').hidden=!!cd;
+  $('#cvFitRow').hidden=!cd; $('#mapFitRow').hidden=!S.mapImg; $('#procRow').hidden=!!cd;
   $('#sum-canvas').textContent=cd?`${w} × ${h}`:'auto';
 }
 function setCanvas(w,h){
@@ -3088,7 +3095,11 @@ function loop(now){
   } else {
     S.shown=null;
     if(S.playing && anyAnimated()){ S.time+=dt*(O.speed||1); S.dirty=true; }
-    if(S.dirty) render();
+    /* reach extent: quick to appear, gone just as the crosshair is */
+    const was=S.show||0;
+    S.show=S.reachHold?Math.min(1,was+dt/0.12):Math.max(0,was-dt/0.25);
+    if((S.show||0)!==was) S.dirty=true;
+    if(S.dirty) render({show:S.show||0});
     const T=anyAnimated()?loopT():null;   // paused: the needle stays where it stopped
     updateLoopLine(T?(((S.time/T)%1)+1)%1:null);
   }
@@ -4052,7 +4063,23 @@ function wfTile(snap){
   const img=$('#mapThumb'); img.hidden=!has; if(wf) img.src=S.wfThumb;
   $('#mapPlus').hidden=has; $('#mapThumbBtn').classList.toggle('empty',!has); $('#wfCap').hidden=!wf;
 }
+/* the two source cards show each picture as it sits on the canvas, so the fit settings are visible there too */
+function paintThumbs(){
+  if(!(S.W>2)) return;
+  for(const [el,item,src,fit,bg] of [[$('#baseThumb'),S.cur,S.cur?.src,canvasDims()?O.canvasFit:'stretch','#000'],[$('#mapThumb'),S.mapItem,S.mapImg,O.mapFit,'rgb(128,128,128)']]){
+    if(!item||!src){ el.style.removeProperty('object-fit'); delete el.dataset.key; continue; }
+    const key=[item.name,item.thumb?.length,S.W,S.H,fit].join('|'); if(el.dataset.key===key) continue;
+    const w=item.w||src.width, h=item.h||src.height, c=document.createElement('canvas'), x=c.getContext('2d');
+    c.width=640; c.height=Math.max(1,Math.round(640*S.H/S.W));
+    let dw=c.width, dh=c.height;
+    if(fit!=='stretch'){ const k=(fit==='contain'?Math.min:Math.max)(c.width/w,c.height/h); dw=w*k; dh=h*k; }
+    x.fillStyle=bg; x.fillRect(0,0,c.width,c.height); x.drawImage(src,(c.width-dw)/2,(c.height-dh)/2,dw,dh);
+    el.src=c.toDataURL('image/jpeg',0.86); el.dataset.key=key;
+    el.style.setProperty('object-fit',fit==='contain'?'contain':'cover','important');   // contain: nothing gets trimmed by the card
+  }
+}
 function renderSources(){
+  delete $('#baseThumb').dataset.key; delete $('#mapThumb').dataset.key;
   const b=S.cur;
   if(b){
     $('#baseThumb').src=b.thumb; $('#baseName').textContent=b.name; $('#baseName').title=b.name;
@@ -4076,7 +4103,7 @@ function renderSources(){
     const via=[O.useWorkflow&&S.cur?.graph?'the workflow':null,O.useQuad?'the quadtree':null].filter(Boolean);
     $('#mapMeta').textContent=via.length?`Optional. Now displacing with ${via.join(' and ')}.`:'Add one, or turn on a source below.'; }
   $('#mapClear').hidden=!m; $('#mapCtl').hidden=!m; $('#mapNone').hidden=!!m;
-  wfTile();
+  wfTile(); paintThumbs(); $('#mapFitRow').hidden=!S.mapImg;
 }
 $('#wfSrc').addEventListener('change',e=>setWfSrc(e.target.value===''?null:S.items[+e.target.value]));
 function closePicker(){ if(!$('#modal').hidden&&$('#mbody .pickgrid')) closeModal(); }
@@ -4116,7 +4143,7 @@ function setLibOpen(open){
   $('#lib').classList.toggle('collapsed',!open); $('#libToggle').setAttribute('aria-expanded',String(open));
 }
 function setFocus(on){
-  $('.app').classList.toggle('focus',on);
+  $('.app').classList.toggle('focus',on); requestAnimationFrame(()=>window.tideRefresh?.());
   $('#focusBtn').setAttribute('aria-pressed',String(on)); $('#focusBtn').textContent=on?'exit focus (f)':'focus (f)';
 }
 setLibOpen(!!uiPref.libOpen);
@@ -5084,20 +5111,52 @@ ensureExample('Reja_Style_00109_.png').catch(e=>console.warn('example',e));
 requestAnimationFrame(loop);
 /* ---------- prototypes: touch the picture (?ui=c) and orbits (?ui=b) ----------
    What both share: the map's brightness, the green mask of what becomes shape, and a threshold that follows the finger. */
+/* the threshold mask: one accent green, cut out on the graphics card by the map already in use.
+   The map is uploaded once; while dragging only the threshold number changes, at the map's own resolution. */
+function maskPainter(cnv){
+  let gl=null, u=null, stale=true;
+  function init(){
+    gl=cnv.getContext('webgl2'); if(!gl) return false;
+    const prog=gl.createProgram(), add=(type,src)=>{ const o=gl.createShader(type); gl.shaderSource(o,src); gl.compileShader(o); gl.attachShader(prog,o); };
+    add(gl.VERTEX_SHADER,`#version 300 es
+      out vec2 uv; void main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); uv=vec2(p.x,1.0-p.y); gl_Position=vec4(p*2.0-1.0,0.0,1.0); }`);
+    add(gl.FRAGMENT_SHADER,`#version 300 es
+      precision mediump float; in vec2 uv; uniform sampler2D map; uniform float t; uniform float inv; out vec4 o;
+      void main(){ float l=dot(texture(map,uv).rgb,vec3(0.299,0.587,0.114)); l=mix(l,1.0-l,inv);
+        float w=max(fwidth(l)*0.5,0.002); float a=smoothstep(t-w,t+w,l); o=vec4(vec3(0.376,0.988,0.682)*a,a); }`);
+    gl.linkProgram(prog); gl.useProgram(prog);
+    gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+    for(const [k,v] of [['MIN_FILTER','LINEAR'],['MAG_FILTER','LINEAR'],['WRAP_S','CLAMP_TO_EDGE'],['WRAP_T','CLAMP_TO_EDGE']]) gl.texParameteri(gl.TEXTURE_2D,gl['TEXTURE_'+k],gl[v]);
+    u={t:gl.getUniformLocation(prog,'t'),inv:gl.getUniformLocation(prog,'inv')};
+    return true;
+  }
+  return {
+    reset(){ stale=true; },
+    paint(){
+      if(!gl&&!init()) return;
+      if(stale){ const k=Math.min(1,2048/Math.max(mapCv.width,mapCv.height));
+        cnv.width=Math.max(2,Math.round(mapCv.width*k)); cnv.height=Math.max(2,Math.round(mapCv.height*k)); gl.viewport(0,0,cnv.width,cnv.height);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,mapCv); stale=false; }
+      gl.uniform1f(u.t,O.mapThresh); gl.uniform1f(u.inv,O.mapInvert?1:0); gl.drawArrays(gl.TRIANGLES,0,3);
+    }
+  };
+}
 function mapHandle(){
   const mask=document.createElement('canvas'); mask.className='mapmask';
+  const painter=maskPainter(mask);
   const small=document.createElement('canvas'), sx=small.getContext('2d',{willReadFrequently:true});
   let lum=null, sh=135, sig='', raf=0, cost=0;
   const h={mask, busy:false,
     has:()=>!!S.mapImg&&O.mapMode==='seeds'&&S.W>2,
-    read(){ const now=[S.mapName,S.W,S.H,O.mapFit,S.seedGen].join('|'); if(now===sig||h.busy) return; sig=now;
+    read(){ const now=[S.mapName,S.W,S.H,O.mapFit,S.seedGen].join('|'); if(now===sig||h.busy) return; sig=now; painter.reset();
       sh=Math.max(2,Math.round(240*S.H/S.W)); small.width=240; small.height=sh; sx.drawImage(mapCv,0,0,240,sh);
       const d=sx.getImageData(0,0,240,sh).data; lum=new Float32Array(240*sh);
       for(let i=0;i<lum.length;i++) lum[i]=(d[i*4]*0.299+d[i*4+1]*0.587+d[i*4+2]*0.114)/255; },
+    paint(){ painter.paint(); },
     draw(cv){ if(!lum) return; cv.width=240; cv.height=sh; const x=cv.getContext('2d'), im=x.createImageData(240,sh), d=im.data;
       for(let i=0;i<lum.length;i++) if((O.mapInvert?1-lum[i]:lum[i])>O.mapThresh){ d[i*4]=96; d[i*4+1]=252; d[i*4+2]=174; d[i*4+3]=255; }
       x.putImageData(im,0,0); },
-    live(v){ h.busy=true; O.mapThresh=Math.round(Math.max(0.02,Math.min(0.98,v))*100)/100; h.draw(mask);
+    live(v){ h.busy=true; O.mapThresh=Math.round(Math.max(0.02,Math.min(0.98,v))*100)/100; h.paint();
       if(raf||cost>90) return;              // too slow to follow: show the mask only, redraw on release
       raf=requestAnimationFrame(()=>{ raf=0; const t=performance.now(); computeFields(); S.dirty=true; cost=performance.now()-t; }); },
     commit(){ h.busy=false; cost=0; const s=$('#mapThresh'); s.value=O.mapThresh; s.dispatchEvent(new Event('input')); }
@@ -5132,6 +5191,7 @@ function touchPicture(m,moved=()=>{}){
   const q=c=>root.querySelector(c); let g=null, hold=null;
   const hush=()=>q('.say').classList.add('gone');
   function show(){
+    m.paint();   // also on an up-and-down drag, so the mask is never stale
     const r=root.getBoundingClientRect(), x=g.px-r.left, y=g.py-r.top;
     q('.hl').style.top=y+'px'; q('.vl').style.left=x+'px';
     q('.knob').style.left=Math.max(46,Math.min(r.width-46,x))+'px'; q('.knob').style.top=Math.max(46,Math.min(r.height-46,y-(g.touch?84:0)))+'px';
@@ -5140,22 +5200,22 @@ function touchPicture(m,moved=()=>{}){
   }
   root.addEventListener('pointerdown',e=>{ if(e.button!==0||e.target.closest('button')) return; e.preventDefault(); try{ root.setPointerCapture(e.pointerId); }catch(_){}
     g={x:e.clientX,y:e.clientY,px:e.clientX,py:e.clientY,moved:false,thr:O.mapThresh,reach:O.reach,touch:e.pointerType==='touch'};
-    clearTimeout(hold); if(g.touch&&isNarrow()) hold=setTimeout(()=>{ if(!g||g.moved) return; g=null; hush(); setFocus(true); navigator.vibrate?.(15); toast('hold again to come back'); },450); });
+    clearTimeout(hold); if(g.touch&&isNarrow()) hold=setTimeout(()=>{ if(!g||g.moved) return; g=null; hush(); const on=!$('.app').classList.contains('focus'); setFocus(on); navigator.vibrate?.(15); if(on) toast('hold again to come back'); },450); });
   root.addEventListener('pointermove',e=>{ if(!g) return; g.px=e.clientX; g.py=e.clientY;
     const dx=e.clientX-g.x, dy=e.clientY-g.y;
-    if(!g.moved){ if(Math.hypot(dx,dy)<8) return; g.moved=true; clearTimeout(hold); root.classList.add('dragging'); hush(); }
+    if(!g.moved){ if(Math.hypot(dx,dy)<8) return; g.moved=true; clearTimeout(hold); root.classList.add('dragging'); S.reachHold=true; hush(); }
     /* both at once. each way has a little slack first, so a straight drag does not nudge the other value */
     const past=v=>Math.sign(v)*Math.max(0,Math.abs(v)-14), px=past(dx), py=past(dy);
     if(px||g.usedX){ g.usedX=true; m.live(g.thr+px/Math.max(220,root.clientWidth*0.8)); }
     if(py||g.usedY){ g.usedY=true; uiSet('reach',Math.max(0.5,Math.min(60,g.reach-py/Math.max(220,root.clientHeight*0.8)*60))); }
     show(); moved(); });
-  const end=()=>{ clearTimeout(hold); if(!g) return; const d=g; g=null; root.classList.remove('dragging');
+  const end=()=>{ clearTimeout(hold); if(!g) return; const d=g; g=null; root.classList.remove('dragging'); S.reachHold=false;
     if(d.usedX) m.commit(); };
   root.addEventListener('pointerup',end); root.addEventListener('pointercancel',end);
   let waiting=true;
   return {root, sync(){
     onPicture(root); m.read(); if(waiting&&!document.body.classList.contains('intro-open')){ waiting=false; setTimeout(hush,4000); }
-    if(isNarrow()){ const room=$('#stage').clientHeight-root.offsetTop-48; if(root.offsetHeight>room) root.style.height=room+'px'; }   // stay above the panel strip
+    if(isNarrow()&&!$('.app').classList.contains('focus')){ const room=$('#stage').clientHeight-root.offsetTop-48; if(root.offsetHeight>room) root.style.height=room+'px'; }   // stay above the panel strip
     m.mask.style.height=cv.getBoundingClientRect().height+'px';   // the mask matches the picture even when the surface is shorter
   }};
 }
@@ -5278,10 +5338,11 @@ if((new URLSearchParams(location.search).get('ui')||'c')==='c') (()=>{   // the 
     paintMode();
   }
   dots.addEventListener('pointerdown',e=>{ const b=e.target.closest('[data-scrub]'); if(!b||e.button!==0) return; e.preventDefault(); try{ b.setPointerCapture(e.pointerId); }catch(_){}
-    sc={id:b.dataset.scrub,x:e.clientX,y:e.clientY,v:SCRUB[b.dataset.scrub].get()}; });
+    sc={id:b.dataset.scrub,x:e.clientX,y:e.clientY,v:SCRUB[b.dataset.scrub].get()}; S.reachHold=sc.id==='reach'; });
   dots.addEventListener('pointermove',e=>{ if(!sc) return; const k=SCRUB[sc.id], by=(e.clientX-sc.x)-(e.clientY-sc.y);
     k.set(Math.max(k.min,Math.min(k.max,sc.v+by*(k.max-k.min)/220))); paint(); });
-  dots.addEventListener('pointerup',()=>sc=null); dots.addEventListener('pointercancel',()=>sc=null);
+  const drop=()=>{ sc=null; S.reachHold=false; }; dots.addEventListener('pointerup',drop); dots.addEventListener('pointercancel',drop);
+  for(const ev of ['pointerdown','pointerup','pointercancel','blur']) $('#reach').addEventListener(ev,()=>S.reachHold=ev==='pointerdown');
   dots.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const a=b.dataset;
     if(a.o) uiTap(a.o);
     else if(a.tool) brushEl.querySelector(`[data-tool="${a.tool}"]`).click();
