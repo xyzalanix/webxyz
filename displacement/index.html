@@ -3425,7 +3425,7 @@ async function buildSession(scope){
   const id=new Map(list.map((it,k)=>[it,k]));
   const settings={...O}; SAVE_KEYS.forEach(k=>delete settings[k]);
   const head={app:'miscgen_dsp',version:1,saved:new Date().toISOString(),settings,typeW:S.typeW||{},view:S.view,
-    base:id.get(S.cur)??null, wfSrc:S.wfSrc?id.get(S.wfSrc)??null:null, map:id.get(S.mapItem)??null, mapName:S.mapItem?.name||null, pins:pinsCopy(),
+    base:id.get(S.cur)??null, wfSrc:S.wfSrc?id.get(S.wfSrc)??null:null, map:id.get(S.mapItem)??null, mapName:S.mapItem?.name||null, pins:pinsCopy(), strokes:S.strokes.map(({id,...t})=>t),
     noise:{...NZ}, items:[]};
   const blobs=[]; let off=0;
   for(const it of list){
@@ -3510,6 +3510,7 @@ async function restoreSession(sess){
   }
   for(const k of Object.keys(DEF)) if(!SAVE_KEYS.includes(k)&&k in set&&typeof set[k]===typeof DEF[k]) O[k]=set[k];
   coerceRemoved(O); S.typeW={...(head.typeW||{})}; S.pins=pinsCopy(head.pins); S.pinSel=-1; S.penStart=-1; S.pinHist=[];
+  S.strokes=Array.isArray(head.strokes)?head.strokes.slice():[];
   S.cur=byRef(head.base)||S.cur; S.wfSrc=byRef(head.wfSrc);
   const found=(mapName||mapRef!=null)?byRef(mapRef,mapName):null;
   S.mapItem=found; S.mapName=S.mapItem?S.mapItem.name:null; S.mapImg=S.mapItem?S.mapItem.src:null;
