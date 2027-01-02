@@ -531,16 +531,17 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.35);background-
 .touchc,.orbs{color:#f2f2f2;text-transform:lowercase;text-shadow:0 0 6px #000;user-select:none;-webkit-user-select:none;font-size:13px}
 .touchc[hidden],.orbs[hidden],.orbs [hidden]{display:none!important}
 .touchc button,.orbs button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-shadow:inherit;text-transform:lowercase;touch-action:none}
-.mapmask{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
-.touchc.dragging>.mapmask,.touchc.tint>.mapmask{opacity:.4}
+.touchc.dragging{z-index:5!important}   /* the knob is above the readouts */
 .touchc{position:absolute;z-index:3;touch-action:none;cursor:crosshair;overflow:hidden}
-.touchc .hl,.touchc .vl{position:absolute;pointer-events:none;display:none}
-.touchc .hl{left:0;right:0;border-top:2px dotted var(--accent)}
-.touchc .vl{top:0;bottom:0;border-left:2px dotted rgba(255,255,255,.75)}
-.touchc .knob{position:absolute;display:none;width:88px;height:88px;margin:-44px 0 0 -44px;border-radius:50%;place-content:center;text-align:center;pointer-events:none;background:rgba(8,6,16,.75);box-shadow:inset 0 0 0 1px var(--accent),0 0 28px 6px rgba(8,6,16,.6)}
-.touchc .knob b{display:block;font-weight:400;font-size:28px;line-height:1.1;color:var(--accent)}
-.touchc.dragging .hl,.touchc.dragging .vl{display:block}
-.touchc.dragging .knob{display:grid}
+.touchc .knob{position:absolute;display:none;box-sizing:border-box;width:164px;height:164px;margin:-82px 0 0 -82px;border-radius:50%;flex-direction:column;justify-content:center;align-items:center;gap:12px;pointer-events:none;background:rgba(8,6,16,.82);box-shadow:inset 0 0 0 1px rgba(226,226,226,.35),0 0 28px 6px rgba(8,6,16,.5)}
+.touchc .knob p{margin:0;width:112px;display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:4px 6px;opacity:.55;transition:opacity .15s}
+.touchc .knob p.on{opacity:1}
+.touchc .knob p[hidden]{display:none}
+.touchc .knob span{font-size:12px} .touchc .knob i{font-style:normal;margin-right:4px}
+.touchc .knob b{font-weight:400;font-size:20px;line-height:1;color:var(--accent)}
+.touchc .knob u{grid-column:1 / -1;height:4px;border-radius:2px;background:rgba(226,226,226,.22);overflow:hidden}
+.touchc .knob s{display:block;height:100%;background:var(--accent)}
+.touchc.dragging .knob{display:flex}
 .touchc .say{position:absolute;left:16px;bottom:44px;font-size:25px;line-height:1.2;pointer-events:none;transition:opacity 1.2s}
 .touchc .say span{display:block;opacity:.55}
 .touchc .say.gone{opacity:0}
@@ -1400,11 +1401,8 @@ body.ui-c .pairfix .slot .tag{top:0!important;left:0!important}
 body.ui-c .stage::before{top:var(--py,0px)!important;left:var(--px,0px)!important;z-index:9}
 /* ---------- ease: things arrive quickly and leave softly ---------- */
 /* the crosshair, the round readout and the green mask linger a moment after you let go */
-.touchc .hl,.touchc .vl,.touchc .knob{display:block;opacity:0;transition:opacity .25s ease}
-.touchc .knob{display:grid;transform:scale(.92);transition:opacity .25s ease,transform .25s ease}
-.touchc>.mapmask{transition:opacity .25s ease}
-.touchc.dragging .hl,.touchc.dragging .vl,.touchc.dragging .knob{opacity:1;transform:none;transition:opacity .12s ease,transform .18s ease}
-.touchc.dragging>.mapmask,.touchc.tint>.mapmask{transition:opacity .15s ease}
+.touchc .knob{display:flex;opacity:0;transform:scale(.92);transition:opacity .25s ease,transform .25s ease}
+.touchc.dragging .knob{opacity:1;transform:none;transition:opacity .12s ease,transform .18s ease}
 .orbs .orb{transition:color .25s ease,background-color .25s ease,box-shadow .25s ease,opacity .25s ease}
 /* with a mouse, the circles rest dim until you come to them (dimmed one by one, so their frosting keeps working) */
 @media (hover:hover){
@@ -2042,7 +2040,7 @@ const DEF = {
   useQuad:false, quadSrc:'base', quadDetail:0.55, quadDepth:7, quadDraw:'lines', quadLineW:0.3, quadTaper:0.6, quadDot:0.35, quadAmt:1, quadCalm:1, quadLib:'mosaic',
   mapMode:'seeds', mapCombine:'add', mapFit:'cover', mapAmt:1, mapSoft:0.4, mapAngle:45, mapThresh:0.5, mapFeather:0, mapSeedSoft:0, mapInvert:false, mapRelief:true,
   distMetric:'euclidean',
-  scar:0.6, usePins:false, pinSize:1.4, pinLine:0.3, pinAmt:1, pinBend:0,
+  scar:0.6, scarRelief:1, scarTone:'bare', usePins:false, pinSize:1.4, pinLine:0.3, pinAmt:1, pinBend:0,
   fname:'{name}_{view}_{date}_{time}', savePins:true, project:'tablet', fmt:'png', quality:0.92, saveOverlay:true, saveSession:'used',
   recFmt:'mov', recQ:'max', recDur:6, recFps:'30', anTime:true, anLight:true, anStrength:false, anOverlay:false, anLoop:true
 };
@@ -2432,8 +2430,14 @@ function rr(ctx,x,y,w,h,r){ r=Math.min(r,w/2,h/2); ctx.beginPath(); ctx.moveTo(x
 const rgb=(r,g,b)=>`rgb(${r},${g},${b})`;
 /* ---------- uploaded displacement map ---------- */
 const mapCv=document.createElement('canvas'), mapCtx=mapCv.getContext('2d',{willReadFrequently:true});
+/* redrawn and read back only when something about it changes: dragging the threshold reuses both */
+let mapKey='', mapPx=null; const mapIds=new WeakMap(); let mapSeq=0;
 function prepMap(){
-  const W=S.W,H=S.H; mapCv.width=W; mapCv.height=H;
+  const W=S.W,H=S.H;
+  if(S.mapImg&&!mapIds.has(S.mapImg)) mapIds.set(S.mapImg,++mapSeq);
+  const key=[S.mapImg?mapIds.get(S.mapImg):0,W,H,O.mapFit,O.mapMode,O.mapSoft,O.mapSeedSoft].join('|');
+  if(key===mapKey) return; mapKey=key; mapPx=null;
+  mapCv.width=W; mapCv.height=H;
   mapCtx.filter='none'; mapCtx.fillStyle='rgb(128,128,128)'; mapCtx.fillRect(0,0,W,H);
   const im=S.mapImg; if(!im) return;
   let dw=W,dh=H;
@@ -2445,7 +2449,10 @@ function prepMap(){
 }
 function addMapSeeds(){
   if(!S.mapImg||O.mapMode!=='seeds') return 0;
-  const W=S.W,H=S.H, src=mapCtx.getImageData(0,0,W,H).data, dst=seedCtx.getImageData(0,0,W,H), d=dst.data;
+  const W=S.W,H=S.H, src=mapPx||(mapPx=mapCtx.getImageData(0,0,W,H).data);
+  // reading the seed canvas back is slow, so don't when nothing is on it yet
+  const blank=!S.quadSeeds&&(!S.geom||!O.useWorkflow||O.mapCombine==='replace');
+  const dst=blank?seedCtx.createImageData(W,H):seedCtx.getImageData(0,0,W,H), d=dst.data;
   let n=0;
   for(let i=0;i<d.length;i+=4){
     if(d[i+3]>127) continue;                     // the workflow diagram stays on top
@@ -2712,7 +2719,6 @@ const FS_FINAL=`#version 300 es
 precision highp float;
 uniform sampler2D uImg, uJfa, uSeed;
 uniform vec2 uSize; uniform int uView, uMode; uniform bool uHas; uniform int uMetric;
-uniform float uShow, uShowPx;
 uniform float uStrength, uReach, uLabelReach, uSoft, uNodeW, uEdgeW, uLabelW, uDepthFade, uWave, uWaveW, uTime, uPol, uOverlay;
 uniform int uOvMode, uBlend;
 uniform float uTypeW[16];
@@ -2897,12 +2903,6 @@ void main(){
     float halo=uGlow>0.?uGlowAmt*exp(-pow(dist/uGlow,2.))*(1.-line):0.;
     c=blendc(c,oc,clamp((line+halo)*uOverlay,0.,1.));
   }
-  // while reach is being set: a soft wash over everything that gets pushed, and a line where the push ends
-  if(uShow>0.&&uView==0&&valid&&!(uMapOnly&&kind<2.5)){
-    float inside=1.-smoothstep(reach-uShowPx,reach+uShowPx,dist);
-    float rim=1.-smoothstep(0.6*uShowPx,1.6*uShowPx,abs(dist-reach));
-    c=mix(c,vec3(0.376,0.988,0.682),uShow*max(inside*(0.08+0.14*f),rim*0.85));
-  }
   o=vec4(c,1.);
 }`;
 let P={}, tex={}, fbo={}, U={};
@@ -3012,7 +3012,6 @@ function drawPass(over,target,input){
   gl.uniform1f(u(f,'uTime'),over.time??S.time); gl.uniform1f(u(f,'uPol'),O.invert?-1:1);
   gl.uniform1f(u(f,'uLabelW'),O.labelWt); gl.uniform1f(u(f,'uLabelReach'),O.labelReach); gl.uniform1f(u(f,'uDepthFade'),O.depthFade);
   gl.uniform1f(u(f,'uOverlay'),over.overlay??O.overlay);
-  gl.uniform1f(u(f,'uShow'),over.show||0); gl.uniform1f(u(f,'uShowPx'),W/Math.max(1,cv.clientWidth));
   gl.uniform1i(u(f,'uOvMode'),{depth:0,type:1,kind:2,solid:3,invert:4,image:5,original:6}[O.overlayColor]??0);
   gl.uniform1i(u(f,'uBlend'),{normal:0,add:1,screen:2,multiply:3,difference:4}[O.blend]??0);
   gl.uniform3fv(u(f,'uRamp[0]'),new Float32Array(rampStops().flat()));
@@ -3106,11 +3105,7 @@ function loop(now){
   } else {
     S.shown=null;
     if(S.playing && anyAnimated()){ S.time+=dt*(O.speed||1); S.dirty=true; }
-    /* reach extent: quick to appear, gone just as the crosshair is */
-    const was=S.show||0;
-    S.show=S.reachHold?Math.min(1,was+dt/0.12):Math.max(0,was-dt/0.25);
-    if((S.show||0)!==was) S.dirty=true;
-    if(S.dirty) render({show:S.show||0});
+    if(S.dirty) render();
     const T=anyAnimated()?loopT():null;   // paused: the needle stays where it stopped
     updateLoopLine(T?(((S.time/T)%1)+1)%1:null);
   }
@@ -4575,10 +4570,10 @@ function nzLive(fast,size){
   const it=S.noiseItem; if(!it) return;
   const [W,H]=size||nzLiveSize(), resized=W!==it.w||H!==it.h;
   if(fast&&!resized){
-    const k=Math.min(1,560/Math.max(W,H)), sm=nzRender(Math.max(1,Math.round(W*k)),Math.max(1,Math.round(H*k)),NZ), x=it.src.getContext('2d');
+    const k=Math.min(1,380/Math.max(W,H)), sm=nzRender(Math.max(1,Math.round(W*k)),Math.max(1,Math.round(H*k)),NZ), x=it.src.getContext('2d');
     x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high'; x.drawImage(sm,0,0,W,H);
   } else { nzRender(W,H,NZ,it.src); it.w=W; it.h=H; it.thumb=thumbOf(it.src); }
-  it.noise={...NZ}; quadCache.key='';
+  it.noise={...NZ}; quadCache.key=''; mapKey='';   // the live card is redrawn in place
   const u=nzUses();
   if(u.base){
     if(resized) schedule(0);
@@ -4720,7 +4715,7 @@ syncCanvas();
     ['.grp[data-grp="canvas"]','canvas','one size for everything. the picture is fitted into it, the noise is drawn at it, the pushes and points are measured in it, and it is what you keep. auto follows the picture.'],
     ['.grp[data-grp="noise"]','noise','a pattern that never stops moving: stone, ridges, cells, rings, sigil, moiré, static. color it, then let it be the base, the push, or both. bake it to keep one still.'],
     ['.pinedit','points','click the picture to drop a pin; click and drag to pull a curve out of it, like the pen in photoshop. drag a pin to move it, drag the little handles to reshape, alt-click or double-click a pin to make it a corner again, click the first pin to close the shape. mirror x or y and everything you do is doubled.'],
-    ['.brushedit,.brushchk','scratch','drag to cut: needle, brush or claw. press a scratch to pick it up, drag to move it, delete removes it. alt draws over one. on touch, tap it first. b turns scratch on and off.'],
+    ['.brushedit,.brushchk','scratch','drag to cut: needle, brush or claw. press a scratch to pick it up, drag to move it, delete removes it. alt draws over one. on touch, tap it first. look tames its grey: paint, relief, tone.'],
     ['#undoBtn,#redoBtn','undo','takes back the last change, whatever it was: a slider, an image, a point, a stroke. ctrl or ⌘ z, and shift to bring it back.'],
     ['.pinchk','points','tick it to show your pins on the result and place new ones. untick to hide the markers; the pins keep pushing until you turn off use points.'],
     ['.grp[data-grp="wfsrc"]','workflow','the comfyui workflow saved inside an image, read as shapes. tick it to let nodes and links push; the weights say how hard each part pushes.'],
@@ -4915,7 +4910,7 @@ const BRUSHES={needle:{r:0.006,n:3,w:1.5,dry:0.12,wander:0.5},brush:{r:0.034,n:3
 const scarCache=new WeakMap(); let strokeId=0;
 const strokesNow=()=>S.live?S.strokes.concat(S.live):S.strokes;
 const strokeTag=t=>(t.id||(t.id='s'+(++strokeId)+'-'+t.seed))+':'+t.pts.length;
-const scarKey=()=>{ const l=strokesNow(); return l.length?[S.W,S.H,O.scar,...l.map(strokeTag)].join('|'):''; };
+const scarKey=()=>{ const l=strokesNow(); return l.length?[S.W,S.H,O.scar,O.scarRelief,O.scarTone,...l.map(strokeTag)].join('|'):''; };
 const hash1=(i,s)=>{ let n=Math.imul(i|0,374761393)^Math.imul(s|0,668265263); n=Math.imul(n^(n>>>13),1274126177); return ((n^(n>>>16))>>>0)/4294967296; };
 const noise1=(x,s)=>{ const i=Math.floor(x), f=x-i, u=f*f*(3-2*f); return hash1(i,s)*(1-u)+hash1(i+1,s)*u; };
 function strokePath(t,W,H){
@@ -4952,14 +4947,15 @@ function strokePath(t,W,H){
   }
   scarCache.set(t,{key,path}); return path;
 }
+const SCAR_TONES={grey:'rgba(24,18,16,.6)',dark:'rgba(6,4,4,.92)',light:'rgba(245,242,236,.75)',bare:null};   // the floor of the cut; bare leaves the picture
 /* what you see of the wound: a shadowed wall, a lit wall, and the bottom of the cut */
 function drawScars(x){
   S.scarKey=scarKey();
   const list=strokesNow(); if(!list.length||!(O.scar>0)) return;
-  const W=S.W,H=S.H, d=Math.max(1,Math.min(W,H)*0.0022), a=O.lightAngle*Math.PI/180, dx=Math.cos(a)*d, dy=-Math.sin(a)*d;
+  const W=S.W,H=S.H, r=O.scarRelief, d=Math.max(1,Math.min(W,H)*0.0022), a=O.lightAngle*Math.PI/180, dx=Math.cos(a)*d, dy=-Math.sin(a)*d;
   x.save(); x.globalAlpha=O.scar;
   for(const t of list){ const path=strokePath(t,W,H);
-    for(const [ox,oy,c] of [[dx,dy,'rgba(0,0,0,.75)'],[-dx,-dy,'rgba(255,255,255,.95)'],[0,0,'rgba(24,18,16,.6)']]){ x.setTransform(1,0,0,1,ox,oy); x.fillStyle=c; x.fill(path); } }
+    for(const [ox,oy,c] of [[dx,dy,`rgba(0,0,0,${0.75*r})`],[-dx,-dy,`rgba(255,255,255,${0.95*r})`],[0,0,SCAR_TONES[O.scarTone]]]){ if(!c) continue; x.setTransform(1,0,0,1,ox,oy); x.fillStyle=c; x.fill(path); } }
   x.restore();
 }
 function addStrokeSeeds(){
@@ -5170,54 +5166,21 @@ ensureExample('Reja_Style_00109_.png').catch(e=>console.warn('example',e));
 })();
 requestAnimationFrame(loop);
 /* ---------- prototypes: touch the picture (?ui=c) and orbits (?ui=b) ----------
-   What both share: the map's brightness, the green mask of what becomes shape, and a threshold that follows the finger. */
-/* the threshold mask: one accent green, cut out on the graphics card by the map already in use.
-   The map is uploaded once; while dragging only the threshold number changes, at the map's own resolution. */
-function maskPainter(cnv){
-  let gl=null, u=null, stale=true;
-  function init(){
-    gl=cnv.getContext('webgl2'); if(!gl) return false;
-    const prog=gl.createProgram(), add=(type,src)=>{ const o=gl.createShader(type); gl.shaderSource(o,src); gl.compileShader(o); gl.attachShader(prog,o); };
-    add(gl.VERTEX_SHADER,`#version 300 es
-      out vec2 uv; void main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); uv=vec2(p.x,1.0-p.y); gl_Position=vec4(p*2.0-1.0,0.0,1.0); }`);
-    add(gl.FRAGMENT_SHADER,`#version 300 es
-      precision mediump float; in vec2 uv; uniform sampler2D map; uniform float t; uniform float inv; out vec4 o;
-      void main(){ float l=dot(texture(map,uv).rgb,vec3(0.299,0.587,0.114)); l=mix(l,1.0-l,inv);
-        float w=max(fwidth(l)*0.5,0.002); float a=smoothstep(t-w,t+w,l); o=vec4(vec3(0.376,0.988,0.682)*a,a); }`);
-    gl.linkProgram(prog); gl.useProgram(prog);
-    gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
-    for(const [k,v] of [['MIN_FILTER','LINEAR'],['MAG_FILTER','LINEAR'],['WRAP_S','CLAMP_TO_EDGE'],['WRAP_T','CLAMP_TO_EDGE']]) gl.texParameteri(gl.TEXTURE_2D,gl['TEXTURE_'+k],gl[v]);
-    u={t:gl.getUniformLocation(prog,'t'),inv:gl.getUniformLocation(prog,'inv')};
-    return true;
-  }
-  return {
-    reset(){ stale=true; },
-    paint(){
-      if(!gl&&!init()) return;
-      if(stale){ const k=Math.min(1,2048/Math.max(mapCv.width,mapCv.height));
-        cnv.width=Math.max(2,Math.round(mapCv.width*k)); cnv.height=Math.max(2,Math.round(mapCv.height*k)); gl.viewport(0,0,cnv.width,cnv.height);
-        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,mapCv); stale=false; }
-      gl.uniform1f(u.t,O.mapThresh); gl.uniform1f(u.inv,O.mapInvert?1:0); gl.drawArrays(gl.TRIANGLES,0,3);
-    }
-  };
-}
+   What both share: the map's brightness and a threshold that follows the finger. */
 function mapHandle(){
-  const mask=document.createElement('canvas'); mask.className='mapmask';
-  const painter=maskPainter(mask);
   const small=document.createElement('canvas'), sx=small.getContext('2d',{willReadFrequently:true});
   let lum=null, sh=135, sig='', raf=0, cost=0;
-  const h={mask, busy:false,
+  const h={busy:false,
     has:()=>!!S.mapImg&&O.mapMode==='seeds'&&S.W>2,
-    read(){ const now=[S.mapName,S.W,S.H,O.mapFit,S.seedGen].join('|'); if(now===sig||h.busy) return; sig=now; painter.reset();
+    read(){ const now=[S.mapName,S.W,S.H,O.mapFit,S.seedGen].join('|'); if(now===sig||h.busy) return; sig=now;
       sh=Math.max(2,Math.round(240*S.H/S.W)); small.width=240; small.height=sh; sx.drawImage(mapCv,0,0,240,sh);
       const d=sx.getImageData(0,0,240,sh).data; lum=new Float32Array(240*sh);
       for(let i=0;i<lum.length;i++) lum[i]=(d[i*4]*0.299+d[i*4+1]*0.587+d[i*4+2]*0.114)/255; },
-    paint(){ painter.paint(); },
     draw(cv){ if(!lum) return; cv.width=240; cv.height=sh; const x=cv.getContext('2d'), im=x.createImageData(240,sh), d=im.data;
       for(let i=0;i<lum.length;i++) if((O.mapInvert?1-lum[i]:lum[i])>O.mapThresh){ d[i*4]=96; d[i*4+1]=252; d[i*4+2]=174; d[i*4+3]=255; }
       x.putImageData(im,0,0); },
-    live(v){ h.busy=true; O.mapThresh=Math.round(Math.max(0.02,Math.min(0.98,v))*100)/100; h.paint();
-      if(raf||cost>90) return;              // too slow to follow: show the mask only, redraw on release
+    live(v){ h.busy=true; O.mapThresh=Math.round(Math.max(0.02,Math.min(0.98,v))*100)/100; 
+      if(raf||cost>90) return;              // too slow to follow: redraw on release
       raf=requestAnimationFrame(()=>{ raf=0; const t=performance.now(); computeFields(); S.dirty=true; cost=performance.now()-t; }); },
     commit(){ h.busy=false; cost=0; const s=$('#mapThresh'); s.value=O.mapThresh; s.dispatchEvent(new Event('input')); }
   };
@@ -5246,38 +5209,38 @@ const uiShape=()=>$('#sum-canvas').textContent==='auto'?'auto':($('#cvAspect but
 /* the picture as a control, shared by B and C: sideways is the threshold, up and down the reach */
 function touchPicture(m,moved=()=>{}){
   const root=document.createElement('div'); root.className='touchc';
-  root.innerHTML='<i class="hl"></i><i class="vl"></i><div class="knob"><div><b></b><span></span></div></div><div class="say">drag to carve.</div>';
-  root.prepend(m.mask); $('#stage').appendChild(root);
+  /* one round knob shows the two things under the finger: sideways is threshold, up and down is reach */
+  root.innerHTML='<div class="knob">'+[['thr','↔','threshold'],['rch','↕','reach']].map(([k,a,n])=>
+    `<p class="${k}"><span><i>${a}</i>${n}</span><b></b><u><s></s></u></p>`).join('')+'</div><div class="say">drag to carve.</div>';
+  $('#stage').appendChild(root);
   const q=c=>root.querySelector(c); let g=null, hold=null;
   const hush=()=>q('.say').classList.add('gone');
   function show(){
-    if(g.map) m.paint();   // also on an up-and-down drag, so the mask is never stale
-    q('.vl').style.display=g.map?'':'none';
-    const r=root.getBoundingClientRect(), x=g.px-r.left, y=g.py-r.top;
-    q('.hl').style.top=y+'px'; q('.vl').style.left=x+'px';
-    q('.knob').style.left=Math.max(46,Math.min(r.width-46,x))+'px'; q('.knob').style.top=Math.max(46,Math.min(r.height-46,y-(g.touch?84:0)))+'px';
-    q('.knob b').textContent=g.map?Math.round(O.mapThresh*100):+O.reach.toFixed(1);
-    q('.knob span').textContent=g.map?'↕ reach '+(+O.reach.toFixed(1)):'↕ reach';
+    const r=root.getBoundingClientRect(), x=g.px-r.left, y=g.py-r.top, half=q('.knob').offsetWidth/2;
+    q('.knob').style.left=Math.max(half+2,Math.min(r.width-half-2,x))+'px'; q('.knob').style.top=Math.max(half+2,Math.min(r.height-half-2,y-(g.touch?half+40:0)))+'px';
+    const put=(k,text,at,on)=>{ const row=q('.knob .'+k); row.classList.toggle('on',!!on); row.querySelector('b').textContent=text; row.querySelector('s').style.width=at*100+'%'; };
+    q('.knob .thr').hidden=!g.map;   // nothing is read as shapes: only reach to change
+    put('thr',Math.round(O.mapThresh*100),O.mapThresh,g.usedX);
+    put('rch',+O.reach.toFixed(1),(O.reach-0.5)/59.5,g.usedY);
   }
   root.addEventListener('pointerdown',e=>{ if(e.button!==0||e.target.closest('button')) return; e.preventDefault(); try{ root.setPointerCapture(e.pointerId); }catch(_){}
     g={x:e.clientX,y:e.clientY,px:e.clientX,py:e.clientY,moved:false,map:m.has(),thr:O.mapThresh,reach:O.reach,touch:e.pointerType==='touch'};
     clearTimeout(hold); if(g.touch&&isNarrow()) hold=setTimeout(()=>{ if(!g||g.moved) return; g=null; hush(); const on=!$('.app').classList.contains('focus'); setFocus(on); navigator.vibrate?.(15); if(on) toast('hold again to come back'); },450); });
   root.addEventListener('pointermove',e=>{ if(!g) return; g.px=e.clientX; g.py=e.clientY;
     const dx=e.clientX-g.x, dy=e.clientY-g.y;
-    if(!g.moved){ if(Math.hypot(dx,dy)<8) return; g.moved=true; clearTimeout(hold); root.classList.add('dragging'); S.reachHold=true; hush(); }
+    if(!g.moved){ if(Math.hypot(dx,dy)<8) return; g.moved=true; clearTimeout(hold); root.classList.add('dragging'); hush(); }
     /* both at once. each way has a little slack first, so a straight drag does not nudge the other value */
     const past=v=>Math.sign(v)*Math.max(0,Math.abs(v)-14), px=past(dx), py=past(dy);
     if(g.map&&(px||g.usedX)){ g.usedX=true; m.live(g.thr+px/Math.max(220,root.clientWidth*0.8)); }
     if(py||g.usedY){ g.usedY=true; uiSet('reach',Math.max(0.5,Math.min(60,g.reach-py/Math.max(220,root.clientHeight*0.8)*60))); }
     show(); moved(); });
-  const end=()=>{ clearTimeout(hold); if(!g) return; const d=g; g=null; root.classList.remove('dragging'); S.reachHold=false;
+  const end=()=>{ clearTimeout(hold); if(!g) return; const d=g; g=null; root.classList.remove('dragging');
     if(d.usedX) m.commit(); };
   root.addEventListener('pointerup',end); root.addEventListener('pointercancel',end);
   let waiting=true;
   return {root, sync(){
-    onPicture(root); m.mask.hidden=!m.has(); if(m.has()) m.read(); if(waiting&&!document.body.classList.contains('intro-open')){ waiting=false; setTimeout(hush,4000); }
+    onPicture(root); if(m.has()) m.read(); if(waiting&&!document.body.classList.contains('intro-open')){ waiting=false; setTimeout(hush,4000); }
     if(isNarrow()&&!$('.app').classList.contains('focus')){ const room=$('#stage').clientHeight-root.offsetTop-48; if(root.offsetHeight>room) root.style.height=room+'px'; }   // stay above the panel strip
-    m.mask.style.height=cv.getBoundingClientRect().height+'px';   // the mask matches the picture even when the surface is shorter
   }};
 }
 
@@ -5290,8 +5253,10 @@ if((new URLSearchParams(location.search).get('ui')||'c')==='c') (()=>{   // the 
       orb('data-o="canvas"','canvas<span></span>','minor')+orb('data-scrub="reach"','<b></b>reach')+orb('data-o="invert"','<i>◐</i>invert')+
       orb('data-o="mode"','<i>≋</i><span></span>')+orb('data-scrub="wavelength"','<b></b>wave')+'</div>'+
     '<div class="orbrow" data-row="scratch">'+
-      ['needle','brush','claw'].map(k=>orb(`data-tool="${k}"`,k)).join('')+orb('data-scrub="size"','<b></b>size')+orb('data-scrub="cut"','<b></b>cut')+
+      ['needle','brush','claw'].map(k=>orb(`data-tool="${k}"`,k)).join('')+orb('data-scrub="size"','<b></b>size')+orb('data-act="look"','<i>◑</i>look')+
       orb('data-press="strokedel"','delete','minor')+orb('data-act="undo"','undo','minor')+orb('data-press="scratchclear"','clear','minor')+'</div>'+
+    '<div class="orbrow" data-row="look">'+
+      orb('data-scrub="paint"','<b></b>paint')+orb('data-scrub="relief"','<b></b>relief')+orb('data-act="tone"','tone<span></span>')+orb('data-act="look"','back','minor')+'</div>'+
     '<div class="orbrow" data-row="points">'+
       orb('data-press="x"','<i>⇆</i>mirror x')+orb('data-press="y"','<i>⇅</i>mirror y')+orb('data-press="join"','join')+orb('data-press="curve"','curve')+
       orb('data-act="undo"','undo','minor')+orb('data-press="clear"','clear','minor')+'</div>';
@@ -5348,20 +5313,39 @@ if((new URLSearchParams(location.search).get('ui')||'c')==='c') (()=>{   // the 
     reach:{get:()=>O.reach,set:v=>uiSet('reach',v),min:0.5,max:60},
     wavelength:{get:()=>O.wavelength,set:v=>uiSet('wavelength',v),min:0.5,max:20},
     size:{get:()=>S.brush.size,set:v=>feed(brushEl.querySelector('[data-bsize]'),v),min:0.4,max:3},
-    cut:{get:()=>O.scar,set:v=>feed(brushEl.querySelector('[data-opt="scar"]'),v),min:0,max:1}
+    paint:{get:()=>O.scar,set:v=>feed(brushEl.querySelector('[data-opt="scar"]'),v),min:0,max:1},
+    relief:{get:()=>O.scarRelief,set:v=>{ O.scarRelief=Math.round(v*20)/20; schedule(3); },min:0,max:1}
   };
+  let lookOpen=false;   // the scratch row swaps for how the cuts are painted
   function paintMode(){
     const now=modeNow(), st=$('#stage').getBoundingClientRect(), g=cv.getBoundingClientRect(); if(!g.width) return;
-    dots.querySelectorAll('[data-row]').forEach(r=>r.hidden=r.dataset.row!==now);
+    dots.querySelectorAll('[data-row]').forEach(r=>r.hidden=r.dataset.row!==(now==='scratch'&&lookOpen?'look':now));
+    if(now!=='scratch') lookOpen=false;
     frame.className='modeframe '+now; onPicture(frame);
     if(isNarrow()) frame.style.height=Math.min(g.height,$('#stage').clientHeight-frame.offsetTop-48)+'px';
+    const row=dots.querySelector('[data-row]:not([hidden])'), shown=[...row.children].map(o=>o.getBoundingClientRect()).filter(r=>r.width);
     for(const [k,b] of Object.entries(tabs)){
       b.setAttribute('aria-pressed',String(now===k)); b.querySelector('span').textContent=now===k?'done':k;
+      /* by the picture's lower corners: beside it where there is room, otherwise just under it */
+      const left=k==='scratch', w=b.offsetWidth, h=b.offsetHeight, beside=(left?g.left-st.left:st.right-g.right)>=w+16;
+      let x, y;
+      if(beside){ x=left?g.left-st.left-w-10:g.right-st.left+10; y=g.bottom-st.top-h; }
+      else{
+        x=left?g.left-st.left:g.right-st.left-w;
+        if(!shown.length) y=st.height-h-11;
+        else if(isNarrow()) y=Math.min(...shown.map(r=>r.top))-st.top-h-8;
+        else{ y=shown[0].top+shown[0].height/2-st.top-h/2;   // level with the circles, and clear of them
+          x=left?Math.min(x,shown[0].left-st.left-w-8):Math.max(x,shown.at(-1).right-st.left+8); }
+        x=Math.max(6,Math.min(st.width-w-6,x));
+      }
+      Object.assign(b.style,{left:x+'px',top:y+'px',right:'auto',bottom:'auto'});
     }
     brushEl.querySelectorAll('[data-tool]').forEach(o=>dots.querySelector(`[data-tool="${o.dataset.tool}"]`).setAttribute('aria-pressed',o.getAttribute('aria-pressed')));
     for(const k of ['x','y','join','curve']) dots.querySelector(`[data-press="${k}"]`).setAttribute('aria-pressed',press[k]().getAttribute('aria-pressed'));
     dots.querySelector('[data-scrub="size"] b').textContent=(+S.brush.size).toFixed(1);
-    dots.querySelector('[data-scrub="cut"] b').textContent=Math.round(O.scar*100);
+    dots.querySelector('[data-scrub="paint"] b').textContent=Math.round(O.scar*100);
+    dots.querySelector('[data-scrub="relief"] b').textContent=Math.round(O.scarRelief*100);
+    dots.querySelector('[data-act="tone"] span').textContent=O.scarTone;
     dots.querySelector('[data-press="strokedel"]').style.visibility=selected()?'':'hidden';   // keeps its place, so nothing jumps
   }
   $('#stage').appendChild(dots);
@@ -5399,16 +5383,17 @@ if((new URLSearchParams(location.search).get('ui')||'c')==='c') (()=>{   // the 
     paintMode();
   }
   dots.addEventListener('pointerdown',e=>{ const b=e.target.closest('[data-scrub]'); if(!b||e.button!==0) return; e.preventDefault(); try{ b.setPointerCapture(e.pointerId); }catch(_){}
-    sc={id:b.dataset.scrub,x:e.clientX,y:e.clientY,v:SCRUB[b.dataset.scrub].get()}; S.reachHold=sc.id==='reach'; });
+    sc={id:b.dataset.scrub,x:e.clientX,y:e.clientY,v:SCRUB[b.dataset.scrub].get()}; });
   dots.addEventListener('pointermove',e=>{ if(!sc) return; const k=SCRUB[sc.id], by=(e.clientX-sc.x)-(e.clientY-sc.y);
     k.set(Math.max(k.min,Math.min(k.max,sc.v+by*(k.max-k.min)/220))); paint(); });
-  const drop=()=>{ sc=null; S.reachHold=false; }; dots.addEventListener('pointerup',drop); dots.addEventListener('pointercancel',drop);
-  for(const ev of ['pointerdown','pointerup','pointercancel','blur']) $('#reach').addEventListener(ev,()=>S.reachHold=ev==='pointerdown');
+  const drop=()=>{ sc=null; }; dots.addEventListener('pointerup',drop); dots.addEventListener('pointercancel',drop);
   dots.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const a=b.dataset;
     if(a.o) uiTap(a.o);
     else if(a.tool) brushEl.querySelector(`[data-tool="${a.tool}"]`).click();
     else if(a.press) press[a.press]().click();
     else if(a.act==='undo') HIST.undo();
+    else if(a.act==='look') lookOpen=!lookOpen;
+    else if(a.act==='tone'){ const l=Object.keys(SCAR_TONES); O.scarTone=l[(l.indexOf(O.scarTone)+1)%l.length]; schedule(3); }
     paint(); });
   uiHook(()=>{
     root.hidden=S.pinEdit||S.brushEdit; document.body.classList.add('orbs-on');
@@ -5447,13 +5432,13 @@ if(new URLSearchParams(location.search).get('ui')==='b') (()=>{
     d=(d+720)%360; if(d>270) d=d>315?0:270; return 0.02+0.96*d/270; };
   root.addEventListener('pointerdown',e=>{ const b=e.target.closest('.dial,[data-scrub]'); if(!b||e.button!==0) return; e.preventDefault(); try{ b.setPointerCapture(e.pointerId); }catch(_){}
     if(b===dial){ const r=dial.getBoundingClientRect(), rim=Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)>r.width*0.3;
-      g={dial:true,rim,x:e.clientX,y:e.clientY,v:O.mapThresh}; surf.root.classList.add('tint'); if(rim){ m.live(angleValue(e)); paint(); } }
+      g={dial:true,rim,x:e.clientX,y:e.clientY,v:O.mapThresh}; if(rim){ m.live(angleValue(e)); paint(); } }
     else g={id:b.dataset.scrub,x:e.clientX,y:e.clientY,v:O[b.dataset.scrub]}; });
   root.addEventListener('pointermove',e=>{ if(!g) return; const d=(e.clientX-g.x)-(e.clientY-g.y);
     if(g.dial) m.live(g.rim?angleValue(e):g.v+d/220);
     else { const s=$('#'+g.id); uiSet(g.id,Math.max(+s.min,Math.min(+s.max,g.v+d*(s.max-s.min)/220))); }
     paint(); });
-  const end=()=>{ if(!g) return; const d=g; g=null; surf.root.classList.remove('tint'); if(d.dial) m.commit(); };
+  const end=()=>{ if(!g) return; const d=g; g=null; if(d.dial) m.commit(); };
   root.addEventListener('pointerup',end); root.addEventListener('pointercancel',end);
   dial.addEventListener('keydown',e=>{ const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key]; if(!d) return; e.preventDefault(); m.live(O.mapThresh+d/100); m.commit(); paint(); });
   root.addEventListener('click',e=>{ const b=e.target.closest('[data-o]'); if(!b) return; const o=b.dataset.o;
